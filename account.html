@@ -73,7 +73,8 @@ li a{text-decoration:underline;text-decoration-color:var(--purple-light);text-un
     <p class="small">The plan renews until you cancel. You can cancel here at any time and keep Pro until the end of the time you've paid for.</p>
   </section>
 
-  <button id="preview-pro" hidden></button>
+  <button id="preview-test" hidden>Start a test payment (preview only)</button>
+  <button id="preview-pro" class="quiet" hidden></button>
 
   <section id="benefits" hidden>
     <h2 id="benefits-title">What Pro adds</h2>
@@ -111,6 +112,7 @@ async function show(done) {
   $('benefits-title').textContent = pro ? 'Open your Pro extras' : 'What Pro adds';
   $('buy').hidden = !signedIn || pro || !onSale;
   $('manage').hidden = !canManage;
+  $('preview-test').hidden = !preview || pro;
   $('preview-pro').hidden = !(preview && signedIn);
   $('preview-pro').textContent = pro ? 'Turn Pro off (preview only)' : 'Try Pro without paying (preview only)';
   $('preview-pro').onclick = () => { PlayAI.setPreviewPro(!pro); show(); };
@@ -176,6 +178,24 @@ $('new-password').onsubmit = event => {
     $('new-password').hidden = true;
     await show('Your new password is saved.');
   });
+};
+
+// Preview only: makes a throwaway account and opens Stripe's test payment page.
+$('preview-test').onclick = async () => {
+  $('preview-test').disabled = true;
+  say('Opening the test payment…');
+  try {
+    const { auth } = await PlayAI.sb();
+    const { data } = await auth.getSession();
+    if (!data.session) {
+      const { error } = await auth.signUp({ email: `playai-test-${Date.now()}@example.com`, password: crypto.randomUUID() });
+      if (error) throw error;
+    }
+    location.href = (await PlayAI.post({ action: 'buy', plan: 'month' })).url;
+  } catch (error) {
+    say(error.message, true);
+    $('preview-test').disabled = false;
+  }
 };
 
 $('buy').querySelectorAll('button').forEach(button => {

@@ -12,10 +12,13 @@ const isPreview = () => process.env.VERCEL_ENV === 'preview';
 const now = () => Math.floor(Date.now() / 1000);
 
 // Test and live payments are kept apart, so a test payment never unlocks the live site.
-const planField = () => (/^(sk|rk)_live_/.test(stripeKey()) ? 'playai_live' : 'playai_test');
+const isLiveKey = () => /^(sk|rk)_live_/.test(stripeKey());
+const planField = () => (isLiveKey() ? 'playai_live' : 'playai_test');
 
 export const storageReady = () => Boolean(secretKey());
-export const paymentsReady = () => Boolean(stripeKey() && secretKey());
+// Previews never take real money, even if a live key is saved there by mistake.
+export const paymentsReady = () => Boolean(stripeKey() && secretKey()) && !(isPreview() && isLiveKey());
+export const previewHasLiveKey = () => isPreview() && isLiveKey();
 
 export function sameSite(req) {
   try {

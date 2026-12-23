@@ -1,5 +1,5 @@
 // GET: what plan is this account on? POST {action}: start paying, or manage a plan.
-import { canTryPreview, getUser, isPro, paymentsReady, sameSite, savedPlan, savePlan, stripe } from './_lib/account.js';
+import { canTryPreview, getUser, isPro, paymentsReady, previewHasLiveKey, sameSite, savedPlan, savePlan, stripe } from './_lib/account.js';
 
 const PLANS = {
   month: { amount: '799', interval: 'month' },
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
 
     const user = await getUser(req);
     if (!user) return res.status(401).json({ error: 'Please sign in first.' });
-    if (!paymentsReady()) return res.status(503).json({ error: "Pro isn't on sale yet." });
+    if (!paymentsReady()) return res.status(503).json({ error: previewHasLiveKey() ? 'Stopped: the preview has a live Stripe key (sk_live). It needs the test key (sk_test).' : "Pro isn't on sale yet." });
 
     const { action, plan: planName } = req.body || {};
     const page = `${req.headers.origin}/account.html`;
@@ -65,6 +65,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ url: session.url });
   } catch (error) {
     console.error('Account request failed', error.message);
-    return res.status(502).json({ error: 'Something went wrong. Please try again in a moment.' });
+    const detail = canTryPreview() ? ` Preview detail: ${error.message}` : '';
+    return res.status(502).json({ error: `Something went wrong. Please try again in a moment.${detail}` });
   }
 }
