@@ -13,8 +13,12 @@ export const WORLDS = [
     low: ['coralrow', 'clam'], high: ['jelly', 'mine'], block: ['boulder', 'chestrock', 'mast'], long: 'wreck', moving: ['mine2'], start: 'The seabed is full of debt mines. Jump over, slide under and keep your coins safe.',
   },
 ];
-export const PRO = [['Volcano', 26], ['Outer Space', 30], ['Desert', 34], ['Ice World', 40]];
+export const PRO = ['Volcano', 'Outer Space', 'Desert', 'Ice World'];      // these come from the site once PlayAI Pro is on
 export const LOOKS = {
+  LAND: {
+    rock: { c: 'rock_c', n: 'rock_n', b: 1.3 }, basalt: { c: 'rock_c', n: 'rock_n', b: 1.4, r: .55, crack: 1 }, sand: { c: 'sand_c', n: 'sand_n', b: 1.2 }, stone: { c: 'slab_c', n: 'slab_n', b: 1.1, r: .75 }, bark: { c: 'bark_c', n: 'bark_n', b: 1.3 }, snow: { n: 'sand_n', b: .8, snow: 1 }, ice: { ice: 1, r: .12 },
+    metal: { r: .36, mt: .35 }, glassd: { r: .08, mt: .6 }, cloth: { r: .8, two: 1 }, leaf: { vl: 1, two: 1, g: 1.35 }, lava: { lava: 1 }, crys: { crys: 1, g: 2.2 }, glow: { em: 1, g: 2.6, two: 1 }, lamp: { em: 1, g: 3.4, two: 1 },
+  },
   CITY: {
     road: { c: 'road_c', n: 'road_n', m: 'road_m', wet: 1, b: .8 }, pave: { c: 'pave_c', n: 'pave_n', m: 'road_m', wet: .8 }, paint: { wet: .8, m: 'road_m', up: 1 },
     brick: { c: 'brick_c', n: 'brick_n', b: 1.2 }, brickw: { c: 'brickw_c', n: 'brickw_n', b: 1.1 }, conc: { c: 'conc_c', n: 'conc_n' }, plast: { c: 'plast_c', n: 'plast_n', b: 1.4 }, metal: { r: .32, g: 1.2 }, fab: { r: .8, two: 1, g: 1.15 }, leaf: { r: .5, two: 1, g: 1.6 },

@@ -1,6 +1,6 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, BufferGeometry, BufferAttribute, ShaderMaterial, Mesh, Group, TextureLoader, WebGLRenderTarget,
-  RepeatWrapping, ClampToEdgeWrapping, SRGBColorSpace, NoColorSpace, LinearSRGBColorSpace, LinearMipmapLinearFilter, LinearFilter, HalfFloatType, NoToneMapping, Vector2, Vector4, Color, PlaneGeometry, DoubleSide, FrontSide, MathUtils,
+  RepeatWrapping, ClampToEdgeWrapping, SRGBColorSpace, NoColorSpace, LinearSRGBColorSpace, LinearMipmapLinearFilter, LinearFilter, HalfFloatType, NoToneMapping, Vector2, Vector3, Vector4, EqualStencilFunc, IncrementStencilOp, Color, PlaneGeometry, DoubleSide, FrontSide, MathUtils,
 } from 'three';
 
 export const BASE = new URL('coin3d/', document.baseURI).href;
@@ -44,6 +44,7 @@ const planar = (buf, A, off, n, c, norm) => {
 // ---------------------------------------------------------------- shared uniforms and shader pieces
 export const U = {
   time: { value: 0 }, mir: { value: 1 }, env: { value: null }, refl: { value: null }, res: { value: new Vector2(1, 1) },
+  sunC: { value: new Color() }, skyC: { value: new Color() }, fireC: { value: new Color() }, zen: { value: new Color() }, hor: { value: new Color() }, sunV: { value: new Vector3(0, 1, 0) },
   fogC: { value: new Color(.018, .016, .040) }, fogD: { value: .0105 }, flick: { value: 1 },
 };
 export const NOISE = `float h1(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.y); }
@@ -52,7 +53,10 @@ float fbm(vec2 p){ return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*
 const LIGHT = `
 uniform sampler2D env; uniform float time; uniform vec3 fogC; uniform float fogD;
 ${NOISE}
-#ifdef SEA
+#ifdef LAND
+uniform vec3 sunC, skyC, fireC, zen, hor, sunV;
+vec3 around(vec3 d, float lod){ float r = clamp(lod*.13,0.,1.); vec3 up = mix(hor, zen, pow(clamp(d.y,0.,1.),.55))+sunC*(.5*pow(max(dot(d,sunV),0.),mix(40.,3.,r))*(1.-r)+.05); vec3 dn = (sunC*.16+skyC*.2+fireC*.10); float k = mix(.05,.7,r); return mix(dn,up,smoothstep(-k,k,d.y+.02)); }
+#elif defined(SEA)
 vec3 around(vec3 d, float lod){ float k = clamp(lod*.16,0.,1.), y = d.y; float w = pow(vn(d.xz/(abs(y)+.25)*3.+time*.5),3.)*step(0.,y)*(1.-k); vec3 up = mix(vec3(.05,.28,.40),vec3(.75,1.25,1.25),smoothstep(.0,1.,y))+vec3(2.2,2.4,2.1)*w*y; vec3 dn = mix(vec3(.05,.28,.38),vec3(.62,.60,.46),smoothstep(0.,.6,-y)); return mix(y>0.?up:dn, vec3(.32,.55,.56), k*.7); }
 #else
 vec3 around(vec3 d, float lod){ vec3 e = textureLod(env, vec2(.5+atan(d.x,-d.z)/6.28318, .5+asin(clamp(d.y,-1.,1.))/3.14159), lod).rgb; return e*e*12.; }
@@ -61,7 +65,10 @@ float ggx(vec3 N, vec3 V, vec3 L, float r){
   vec3 H = normalize(V+L); float a = r*r, nh = max(dot(N,H),0.), d = nh*nh*(a*a-1.)+1., k = (r+1.)*(r+1.)/8., nv = max(dot(N,V),.02), nl = max(dot(N,L),0.);
   return a*a/(d*d) / (4.*(nv*(1.-k)+k)*(nl*(1.-k)+k)) * nl;
 }
-#ifdef SEA
+#ifdef LAND
+vec3 lights(vec3 P, vec3 N, vec3 V, float r, vec3 F0, out vec3 sp){ sp = sunC*min(ggx(N,V,sunV,max(r,.16)),6.); float sd = clamp(abs(P.x)*.25,0.,1.); return sunC*max((dot(N,sunV)+.15)/1.15,0.)+fireC*.30*(.55+.45*abs(N.x)-.25*N.y); }
+vec3 haze(vec3 c, vec3 P){ float d = length(cameraPosition-P); return mix(c, fogC, 1.-exp(-pow(d*fogD,1.35))); }
+#elif defined(SEA)
 const vec3 SUN = vec3(.22,.93,.29); const vec3 sunC = vec3(1.,.96,.80)*1.75; const vec3 skyC = vec3(.16,.52,.74);
 float caustic(vec3 p){ vec2 q = (p.xz-SUN.xz/SUN.y*p.y)*.92; float t = time*.6;
   float a = 0.; vec2 w = q; for(int n=0;n<3;n++){ w = w*1.35+vec2(t*.31,-t*.23)*float(n+1)*.6+vec2(sin(w.y*2.1+t),cos(w.x*1.9-t*1.1))*.42; a += abs(sin(w.x*1.7)*.5+sin(w.y*1.9+.7)*.5+sin((w.x+w.y)*1.2+t)*.5); }
@@ -101,6 +108,12 @@ void main(){
 #ifdef MAP
   alb *= texture2D(map, vUv).rgb;
 #endif
+#ifdef LAVA
+  { vec2 q = abs(G.y)>.75 ? vP.xz*vec2(.62,.42) : vec2(vP.z*1.1,vP.y*.55+time*.9); float t = time*.10; float w = fbm(q*1.6+t), n = fbm(q*1.7+vec2(w*1.6-t,w*1.2+t*1.4)); float cr = smoothstep(.44,.60,n), v = abs(vn(q*3.2+w*2.)-.5); vec3 h = mix(vec3(1.,.10,.006)*2.4, vec3(1.,.46,.07)*4.2, smoothstep(.50,.22,n)); h = mix(h, vec3(.055,.018,.012)+vec3(1.,.12,.01)*2.2*smoothstep(.07,.0,v), cr); gl_FragColor = vec4(haze(h,vP),1.); return; }
+#endif
+#ifdef CRYS
+  { float nv = max(dot(G,V),0.); vec3 h = vC*(.25+1.3*pow(1.-nv,1.6)+.35*max(G.y,0.)+.5*fbm(vP.xy*2.+vP.zy))*gain; h += around(reflect(-V,G),1.)*.25; gl_FragColor = vec4(haze(h,vP),1.); return; }
+#endif
 #ifdef EMIT
   gl_FragColor = vec4(haze(alb*gain*flick, vP), 1.); return;
 #endif
@@ -114,7 +127,29 @@ void main(){
 #ifdef NMAP
   N = bumped(G, texture2D(nmap, vUv).xyz*2.-1.);
 #endif
-#ifdef SEA
+#ifdef LAND
+  float gs = max(dot(G,sunV),0.);
+#ifdef CRACK
+  float path = step(-.35,vP.y)*smoothstep(4.4,3.9,abs(vP.x)); vec2 q = vP.xz*.62; float rg = abs(vn(q*1.5+vn(q*3.1)*1.1)-.5), rh = smoothstep(.045,.0,rg)*path*smoothstep(.35,.65,vn(q*.9+4.)+abs(vP.x)*.07); alb *= 1.-.6*smoothstep(.10,.03,rg)*path;
+#endif
+#ifdef SNOW
+  alb = mix(alb*vec3(.80,.90,1.05),alb,clamp(E.r*1.6,0.,1.)); r = .8; N = normalize(mix(G,N,.45));
+#endif
+#ifdef ICE
+  vec2 q = vP.xz+vP.yy*.3; float a1 = abs(vn(q*.85+vn(q*2.1)*.8)-.5), a2 = abs(vn((q-V.xz*.35)*1.4+9.)-.5), wh = smoothstep(.022,.0,a1)*.8+smoothstep(.03,.0,a2)*.35+smoothstep(.55,.85,fbm(q*1.1))*.35; alb = mix(alb*(.55+.5*fbm((q-V.xz*.5)*.7)), vec3(.85,.95,1.), wh*.55); N = normalize(N+vec3(vn(q*5.)-.5,0.,vn(q*5.+9.)-.5)*.10); r = .10+.25*wh;
+#endif
+  vec3 dif = sunC*E.r*clamp((dot(N,sunV)+.12)/(gs+.12),0.,2.2)+skyC*E.g*mix(1.,.6+.5*N.y/max(G.y,.45),.6)+fireC*E.b*clamp(1.+(N.x-G.x+N.z-G.z)*.7,.4,1.6);
+#ifdef VLIT
+  dif = sunC*E.r*(1.+.5*pow(max(dot(-V,sunV),0.),2.))+skyC*E.g; N = G; r = .6;
+#endif
+  vec3 F0 = mix(vec3(.04),alb,metal), c = alb*dif*gain*(1.-metal*.7); float fr = pow(1.-max(dot(N,V),0.),5.); c += (sunC*E.r/(gs+.2)*min(ggx(N,V,sunV,max(r,.12)),8.)*F0*1.6+around(reflect(-V,N),r*7.)*(F0+(max(vec3(1.-r),F0)-F0)*fr)*min(E.g*1.2+.05,1.)*(1.-r*.5));
+#ifdef CRACK
+  c += vec3(1.,.16,.015)*rh*2.4*(.75+.25*sin(time*1.3+vP.z*.4));
+#endif
+#ifdef SNOW
+  vec2 sp = vP.xz*38.; float glit = step(.985,h1(floor(sp)))*smoothstep(.5,.1,length(fract(sp)-.5))*pow(.5+.5*sin(h1(floor(sp)+7.)*40.+dot(V,vec3(31.,17.,23.))),8.); c += (sunC+skyC)*glit*2.*smoothstep(16.,4.,length(cameraPosition-vP));
+#endif
+#elif defined(SEA)
   float cs = caustic(vP); vec3 dif = sunC*E.r*cs*mix(1.,clamp(.35+.75*dot(N,SUN)/max(dot(G,SUN),.25),0.,1.8),.9)+skyC*E.g*mix(1.,.65+.45*N.y/max(G.y,.4),.6)+vec3(1.,.55,.8)*E.b;
   vec3 c = alb*dif*gain; c += sunC*E.r*cs*ggx(N,V,SUN,.42)*.10;
 #else
@@ -135,7 +170,7 @@ void main(){
   gl_FragColor = vec4(haze(c, vP), 1.);
 }`;
 export function surface(m, o, lm, sea, range) {
-  const d = {}; if (o.c) d.MAP = 1; if (o.n) d.NMAP = 1; if (o.wet) d.WET = 1; if (o.em) d.EMIT = 1; if (sea) d.SEA = 1; if (o.sway) d.SWAY = 1; if (o.vl) { d.VLIT = 1; d.VMIN = o.sway ? 'vec2(.52,.60)' : 'vec2(.18,.45)'; }
+  const d = {}; if (o.c) d.MAP = 1; if (o.n) d.NMAP = 1; if (o.wet) d.WET = 1; if (o.em) d.EMIT = 1; if (sea === 'land') { d.LAND = 1; for (const k of ['lava', 'crys', 'crack', 'snow', 'ice']) if (o[k]) d[k.toUpperCase()] = 1; } else if (sea) d.SEA = 1; if (o.sway) d.SWAY = 1; if (o.vl) { d.VLIT = 1; d.VMIN = o.sway ? 'vec2(.52,.60)' : 'vec2(.18,.45)'; }
   return new ShaderMaterial({ vertexShader: VS, fragmentShader: FS, defines: d, side: o.two ? DoubleSide : FrontSide, polygonOffset: !!o.up, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: {
     ...U, lm: { value: lm }, range: { value: range }, map: { value: T[o.c] || null }, nmap: { value: T[o.n] || null }, mmap: { value: T[o.m] || null }, uvx: { value: new Vector4(...m.lo, ...m.sz) },
     rough: { value: o.r ?? .85 }, metal: { value: o.mt ?? 0 }, bump: { value: o.b ?? 1 }, gain: { value: o.g ?? 1 }, wetK: { value: o.wet ?? 0 } } });
@@ -167,6 +202,9 @@ void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition-vP); if(!gl_Fr
 #endif
   vec3 sp, dif = lights(vP, N, V, r, vec3(.04), sp); float nv = max(dot(N,V),0.); vec3 F0 = mix(vec3(.045),alb,mt), F = F0+(max(vec3(1.-r),F0)-F0)*pow(1.-nv,5.);
   vec3 amb = around(N, 7.)*1.15;
+#ifdef LAND
+  amb = skyC*(.6+.4*N.y)+(sunC*.17+skyC*.12)*(.5-.5*N.y);
+#endif
 #ifdef SEA
   amb = mix(vec3(.10,.24,.27),vec3(.24,.62,.80),N.y*.5+.5)*.62;
 #endif
@@ -177,10 +215,18 @@ void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition-vP); if(!gl_Fr
   gl_FragColor = vec4(haze(c, vP), fade);
 }`;
 export function dynamic(sea, o = {}) {
-  const d = { REFK: o.refk ?? '1.' }; if (sea) d.SEA = 1; if (o.wave) d.WAVE = o.wave.toFixed(2); if (o.jelly) d.JELLY = 1;
+  const d = { REFK: o.refk ?? '1.' }; if (sea === 'land') d.LAND = 1; else if (sea) d.SEA = 1; if (o.wave) d.WAVE = o.wave.toFixed(2); if (o.jelly) d.JELLY = 1;
   return new ShaderMaterial({ vertexShader: DVS, fragmentShader: DFS, defines: d, side: o.two ? DoubleSide : FrontSide, transparent: !!o.clear, depthWrite: !o.clear,
     uniforms: { ...U, map: { value: T.sign_c || null }, glow: { value: 1 }, fade: { value: o.clear ?? 1 }, mood: { value: new Color(0, 0, 0) } } });
 }
+// real shadows for the sunlit worlds: the same shape pressed flat along the light, counted once per pixel
+export const shadowMat = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, stencilWrite: true, stencilFunc: EqualStencilFunc, stencilRef: 0, stencilZPass: IncrementStencilOp, uniforms: { sunV: U.sunV, dark: { value: .5 } },
+  vertexShader: `uniform vec3 sunV; varying float vX; void main(){ vec4 lp = vec4(position,1.);
+#ifdef USE_INSTANCING
+  lp = instanceMatrix*lp;
+#endif
+  vec4 w = modelMatrix*lp; w.xz -= sunV.xz/sunV.y*max(w.y,0.); w.y = .03; vX = w.x; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `varying float vX; uniform float dark; void main(){ if(abs(vX)>3.75) discard; gl_FragColor = vec4(0.,0.,0.,dark); }` });
 export function propGeometry(buf) {
   const [h, o] = open(buf), G = {};
   for (const n in h) {
@@ -212,7 +258,7 @@ let main, mirror, chain = [], ups = [], W = 1, H = 1;
 export const Q = { ratio: Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.75), max: Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.75), wet: true };
 export function resize() {
   const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Q.ratio); renderer.setSize(w, h, false); W = Math.round(w * Q.ratio); H = Math.round(h * Q.ratio);
-  [main, mirror, ...chain, ...ups].forEach(t => t?.dispose()); main = rt(W, H, { depthBuffer: true, samples: 4 }); const k = phone ? .38 : .5; mirror = rt(W * k, H * k, { depthBuffer: true, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
+  [main, mirror, ...chain, ...ups].forEach(t => t?.dispose()); main = rt(W, H, { depthBuffer: true, stencilBuffer: true, samples: 4 }); const k = phone ? .38 : .5; mirror = rt(W * k, H * k, { depthBuffer: true, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
   chain = []; ups = []; for (let i = 0, a = W / 2, b = H / 2; i < 6 && Math.min(a, b) > 6; i++, a /= 2, b /= 2) { chain.push(rt(a, b)); ups.push(rt(a, b)); }
   U.res.value.set(W, H); camera.aspect = w / h; camera.updateProjectionMatrix();
 }

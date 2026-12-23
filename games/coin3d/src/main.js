@@ -1,7 +1,8 @@
 import { Mesh, Group, InstancedMesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferGeometry, BufferAttribute, PlaneGeometry, CylinderGeometry, IcosahedronGeometry, ShaderMaterial, Matrix4, Vector3, Vector2, Color, Quaternion, AdditiveBlending, NormalBlending, CustomBlending, BackSide, DoubleSide, DynamicDrawUsage, Sphere } from 'three';
-import { $, TEST, clamp, lerp, phone, renderer, scene, root, camera, progress, tex, file, T, U, NOISE, sceneryParts, propGeometry, dynamic, film, resize, draw, Q, wetMeshes, dryOnly } from './engine.js';
+import { $, TEST, clamp, lerp, phone, renderer, scene, root, camera, progress, tex, file, T, U, NOISE, sceneryParts, propGeometry, dynamic, shadowMat, film, resize, draw, Q, wetMeshes, dryOnly } from './engine.js';
 import { WORLDS, LOOKS, SIZE, TIPS, PRO } from './worlds.js';
 import { makeRobot } from './robot.js';
+import { landSky, landWeather, landLight } from './lands.js';
 import { sound } from './sound.js';
 
 const LX = 2.42, CH = 48, body = document.body, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,7 +11,7 @@ const save = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
 
 // ---------------------------------------------------------------- the world
-let Wd, G, chunks = [], pools = {}, live = [], robot, coins, coinList = [], shades, back, arch, fx = {}, cityMat;
+let shadows = [], Wd, G, chunks = [], pools = {}, live = [], robot, coins, coinList = [], shades, back, arch, fx = {}, cityMat;
 const loads = {};
 const load = w => loads[w.id] ||= Promise.all([Promise.all([file('props'), file('props_' + w.id)]), Promise.all(w.chunks.map(file)), ...w.tex.map(tex), ...w.chunks.map(c => tex(c + '_lm'))]).then(([p, c]) => ({ p, c })).catch(e => { delete loads[w.id]; throw e; });
 const add = (o, order = 0) => { o.renderOrder = order; root.add(o); return o; };
@@ -18,19 +19,25 @@ const VSP = `varying vec2 vUv; varying vec3 vP; uniform float mir; void main(){ 
 const glass = (vs, fs, o = {}) => new ShaderMaterial({ vertexShader: vs, fragmentShader: NOISE + fs, transparent: true, depthWrite: false, blending: AdditiveBlending, ...o, uniforms: { ...U, ...(o.uniforms || {}) } });
 
 function build(w, { p, c }) {
+  for (const g of chunks) g.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); m.material.uniforms.lm?.value?.dispose(); }); shadows = [];
   root.clear(); wetMeshes.clear(); dryOnly.clear(); chunks = []; pools = {}; live = []; Wd = w; fx = {}; back = null; U.env.value = T.city_env || null; U.fogC.value.setRGB(...w.fogC);
   Object.assign(film.uniforms.expo, { value: w.expo }); film.uniforms.glow.value = w.glow; film.uniforms.vig.value = w.vig; film.uniforms.tone.value.setRGB(...w.tone);
-  G ||= {}; for (const b of p) if (!b.used) { b.used = 1; Object.assign(G, propGeometry(b)); }
-  const sets = w.chunks.map((n, i) => sceneryParts(c[i], T[n + '_lm'], LOOKS[w.look], w.sea, w.range));
+  const kind = w.land ? 'land' : w.sea; if (w.land) landLight(w); G ||= {}; for (const b of p) if (!b.used) { b.used = 1; Object.assign(G, propGeometry(b)); }
+  const sets = w.chunks.map((n, i) => sceneryParts(c[i], T[n + '_lm'], LOOKS[w.look], kind, w.range));
   for (let i = 0; i < 6; i++) {
-    const g = new Group(); g.userData.k = i; for (const s of sets[i % 3]) { const m = new Mesh(s.geo, s.mat); m.frustumCulled = false; g.add(m); if (s.wet) wetMeshes.add(m); } add(g); chunks.push(g);
+    const g = new Group(); g.userData.k = i; for (const s of sets[i % sets.length]) { const m = new Mesh(s.geo, s.mat); m.frustumCulled = false; g.add(m); if (s.wet) wetMeshes.add(m); } add(g); chunks.push(g);
   }
-  cityMat = dynamic(w.sea); if (w.sea) cityMat.uniforms.mood.value.setRGB(.13, .14, .13); robot = makeRobot(G, w.sea); add(robot.R);
+  cityMat = dynamic(kind); if (w.sea) cityMat.uniforms.mood.value.setRGB(.13, .14, .13); robot = makeRobot(G, kind); add(robot.R);
   coins = new InstancedMesh(G.coin, cityMat.clone(), 130); coins.material.uniforms = { ...cityMat.uniforms, glow: { value: 1 }, mood: { value: new Color(.26, .20, .05) } }; coins.frustumCulled = false; coins.instanceMatrix.setUsage(DynamicDrawUsage); add(coins);
-  arch = add(new Mesh(G.finish, cityMat)); makeShades(); w.sea ? makeSea() : makeCity(); makeSparks(); makeBubble();
+  arch = add(new Mesh(G.finish, cityMat)); makeShades(); w.land ? makeLand(w) : w.sea ? makeSea() : makeCity(); makeSparks(); makeBubble();
+}
+function makeLand(w) {
+  back = add(landSky(w), -10); fx.weather = add(landWeather(w, phone), 6); shadows = []; shadowMat.uniforms.dark.value = w.land.shadow; if (!w.land.shadow) return;
+  robot.R.updateMatrixWorld(true); robot.R.traverse(o => { if (!o.isMesh || o.geometry === G.face) return; const m = add(new Mesh(o.geometry, shadowMat), 2); m.frustumCulled = false; m.matrixAutoUpdate = false; shadows.push([o, m]); });
+  const c = add(new InstancedMesh(G.coin, shadowMat, 130), 2); c.instanceMatrix = coins.instanceMatrix; c.frustumCulled = false; fx.coinShadow = c;
 }
 function piece(name) {
-  const pool = pools[name] ||= []; let o = pool.find(o => !o.visible); if (!o) { const jelly = name === 'jelly'; o = add(new Mesh(G[name], jelly ? pools.jm ||= dynamic(true, { wave: 1.6, jelly: 1, clear: .82, two: 1 }) : cityMat), jelly ? 3 : 0); pool.push(o); }
+  const pool = pools[name] ||= []; let o = pool.find(o => !o.visible); if (!o) { const jelly = name === 'jelly'; o = add(new Mesh(G[name], jelly ? pools.jm ||= dynamic(true, { wave: 1.6, jelly: 1, clear: .82, two: 1 }) : cityMat), jelly ? 3 : 0); pool.push(o); if (Wd.land?.shadow) { const m = add(new Mesh(G[name], shadowMat), 2); m.frustumCulled = false; m.matrixAutoUpdate = false; shadows.push([o, m]); } }
   o.visible = true; o.rotation.set(0, 0, 0); o.scale.setScalar(1); return o;
 }
 const dummy = new Matrix4(), pos = new Vector3(), quat = new Quaternion(), scl = new Vector3(), UP = new Vector3(0, 1, 0);
@@ -91,7 +98,7 @@ function reset(seed) {
   Object.assign(S, { mode: 'ready', d: 0, lane: 0, x: 0, y: 0, vy: 0, v: 0, slide: 0, fuel: 1, hold: false, hover: false, coins: 0, run: 0, chain: 0, chainT: 0, shield: Wd.calm ? 1 : 0, magnet: 0, next: 46, last: null, busy: [0, 0, 0], free: 0, safe: 0, bump: 0, t: 0, end: 0, dx: 0, power: 260, hits: 0, why: null, near: 0, bonus: 0 });
   arch.position.set(0, 0, -Wd.length); arch.visible = true;
 }
-const lay = (name, lane, d, o = {}) => { const m = piece(name), [w, l, b, t, kind] = SIZE[name] || []; m.position.set(lane * LX, 0, -d); const e = { name, m, lane, d, w, l, b, t, kind, ...o }; if (name === 'jelly') m.position.y = 2.05; if (name === 'mine2') e.roll = 1; if (o.flip) m.rotation.y = Math.PI; live.push(e); return e; };
+const lay = (name, lane, d, o = {}) => { const m = piece(name), [w, l, b, t, kind] = SIZE[name] || []; m.position.set(lane * LX, 0, -d); const e = { name, m, lane, d, w, l, b, t, kind, ...o }; if (name === 'jelly') m.position.y = 2.05; if (name === 'mine2') e.roll = 1; if (name.endsWith('_roll')) e.ball = 1; if (o.flip) m.rotation.y = Math.PI; live.push(e); return e; };
 const coin = (lane, d, y = .82) => coinList.push({ x: lane * LX, y, z: -d, r: rnd() * 6, on: true });
 const row = (lane, d, n = 5, gap = 1.75) => { for (let i = 0; i < n; i++) coin(lane, d + i * gap); };
 const hop = (lane, d, v) => { const L = v * .66; for (let i = 0; i < 5; i++) { const u = i / 4 * 2 - 1; coin(lane, d + u * L * .62, .95 + 1.35 * (1 - u * u)); } };
@@ -114,7 +121,7 @@ function left() { move(-1); } function right() { move(1); }
 function move(k) { if (S.mode !== 'run') return; const l = clamp(S.lane + k, -1, 1); if (l === S.lane) { S.bump = k * .35; return; } S.from = S.lane; S.lane = l; sound.lane(); }
 function jump() { if (S.mode !== 'run') return; if (S.y <= .02) { S.vy = JUMP; S.y = .03; S.slide = 0; S.fuel = 1; sound.jump(); puff(5); } else { S.queue = S.t; if (S.fuel > .1 && S.vy < 5) S.tap = .30; } }
 function duck() { if (S.mode !== 'run') return; if (S.y > .05) { S.vy = -17; S.dive = true; } else { S.slide = .72; sound.slide(); } }
-const puff = n => { for (let i = 0; i < n; i++) fx.spark(S.x + (Math.random() - .5) * .5, .06, -S.d + .1, (Math.random() - .5) * 2.4, 1 + Math.random() * 1.6, -S.v * .5 + Math.random() * 3, .07, .35, Wd.sea ? [.25, .22, .16] : [.20, .23, .34], { g: 7 }); };
+const puff = n => { for (let i = 0; i < n; i++) fx.spark(S.x + (Math.random() - .5) * .5, .06, -S.d + .1, (Math.random() - .5) * 2.4, 1 + Math.random() * 1.6, -S.v * .5 + Math.random() * 3, .07, .35, Wd.land ? Wd.land.dust : Wd.sea ? [.25, .22, .16] : [.20, .23, .34], { g: 7 }); };
 let toastT; const say = (t, ms = 2300) => { const e = $('say'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); };
 const seen = {}; const once = (k, t) => { if (!seen[k]) { seen[k] = 1; say(t, 3400); } };
 const score = () => Math.floor(S.d) + S.coins * 15 + S.bonus;
@@ -122,6 +129,7 @@ function hit(o) {
   if (S.shield) { S.shield = 0; S.safe = 1.5; S.hits++; sound.save(); shake = .35; say('Your emergency fund saved you!'); $('pig').classList.remove('on'); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.3; fx.spark(S.x + Math.cos(a) * .7, S.y + .9 + Math.sin(a) * .8, -S.d, Math.cos(a) * 4, Math.sin(a) * 4, -S.v * .8, .14, .6, [1, .35, .6], { g: 2 }); } if (o.name && !o.long) fling(o); return; }
   S.mode = 'crash'; S.end = 0; S.why = o.kind; S.vy = 4.2; S.v = -3.4; shake = .7; hurt = 1; sound.crash(); sound.stop(); const n = Math.min(26, S.coins); for (let i = 0; i < n + 12; i++) fx.spark(S.x, S.y + .9, -S.d - .3, (Math.random() - .5) * 7, 2 + Math.random() * 5, Math.random() * 6 - 1, .16, 1.1, i < n ? [1.6, .95, .22] : [.6, .6, .7], { g: 11 });
 }
+const name3 = o => o.name === 's_roll';
 const fling = o => { o.gone = 1; o.vx = (Math.random() - .5) * 5 || 2; o.vy = 6; };
 function step(d) {                                               // d is at most 1/30 s
   S.t += d; if (S.mode === 'ready') return; const p = clamp(S.d / Wd.length, 0, 1), want = lerp(Wd.v0, Wd.v1, p);
@@ -142,6 +150,7 @@ function step(d) {                                               // d is at most
   const h = S.slide > 0 ? .78 : 1.42, lo = S.y, hi = S.y + h;
   for (const o of live) {
     let z = o.d; if (o.move) z = o.d + Math.max(0, o.d - S.d) * o.move; if (o.gone) { o.gone += d; o.vy -= 14 * d; o.m.position.x += o.vx * d; o.m.position.y += o.vy * d; o.m.position.z -= S.v * .9 * d; o.m.rotation.x -= d * 5; o.m.rotation.z += d * 3; } else { o.m.position.z = -z; o.z = z; if (o.name === 'jelly') o.m.position.y = 2.12 + Math.sin(S.t * 2 + o.d) * .10; if (o.name === 'mine') o.m.rotation.z = Math.sin(S.t * 1.4 + o.d) * .03; if (o.roll) { o.m.rotation.y = Math.PI * 0 + Math.sin(S.t * 1.7) * .5; o.m.position.y = .12 + Math.sin(S.t * 2.6) * .14; } }
+    if (o.ball && !o.gone) { o.m.position.y = name3(o) ? 1.05 + Math.sin(S.t * 2 + o.d) * .12 : .92; o.m.rotation.x = z * 1.05; if (name3(o)) o.m.rotation.y = z * .3; else if (S.mode === 'run' && z - S.d < 26 && Math.random() < .4) fx.spark(o.m.position.x + (Math.random() - .5), .1, -z, (Math.random() - .5) * 2, 1 + Math.random() * 1.5, 2, .16, .5, Wd.land.dust, { g: 5 }); }
     if (o.move && !o.honk && z - S.d < 32) { o.honk = 1; if (Math.abs(o.lane - S.lane) < 1) sound.horn(); }
     if (o.power) { o.m.position.y = o.y0 + Math.sin(S.t * 3) * .10; o.m.rotation.y = S.t * 2.2; if (S.mode === 'run' && !o.taken && Math.abs(z - S.d) < .9 && Math.abs(o.m.position.x - S.x) < 1.2 && lo < 1.9) { o.taken = 1; o.m.visible = false; sound.power(); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.3; fx.spark(S.x, S.y + .9, -S.d, Math.cos(a) * 4, Math.sin(a) * 4 + 1, -S.v, .15, .6, o.name === 'piggy' ? [1.4, .4, .7] : [1.4, .35, .25], { g: 2 }); } if (o.name === 'piggy') { S.shield = 1; $('pig').classList.add('on'); say('Emergency fund: it covers one surprise.'); } else { S.magnet = 7; say('Interest: your savings pull in more coins.'); } } continue; }
     if (o.gone || o.taken || S.mode !== 'run' || S.safe > 0) continue;
@@ -184,11 +193,11 @@ function place(d) {                                              // put everythi
   const M = S.mode, mode = M === 'ready' ? (intro > .02 ? 'idle' : (S.t % 7 < 2.6 ? 'wave' : 'idle')) : M === 'win' ? (S.v > .5 ? 'run' : 'cheer') : M === 'crash' ? 'fall' : S.slide > 0 ? 'slide' : S.hover ? 'hover' : S.y > .06 ? 'jump' : 'run';
   robot.R.position.set(S.x, S.y, -S.d); if (Wd.sea && Math.random() < .12) fx.spark(S.x + .1, S.y + 1.5, -S.d, .2, 1.6, -S.v * .2, .09, 1.2, [.3, .55, .6], { g: -1 }); const turn = M === 'ready' ? (1 - intro) * -.32 : 0; robot.R.rotation.y = turn;
   robot.update({ mode, speed: S.v, dx: S.dx }, d, S.t); if (robot.footfall && M === 'run') { sound.step(robot.k ^= 1); if (Math.random() < .7) puff(2); } robot.R.visible = !(S.safe > 0 && Math.floor(S.t * 14) % 2);
-  const front = facing > .5, i0 = Math.floor(S.d / CH - .25) - (front ? 3 : facing > 0 ? 1 : 0); for (const g of chunks) { const i = i0 + ((g.userData.k - i0) % 6 + 6) % 6; g.position.z = -i * CH; g.visible = i - i0 < (facing > 0 ? 6 : Wd.sea ? 3 : 5); }
+  const front = facing > .5, i0 = Math.floor(S.d / CH - .25) - (front ? 3 : facing > 0 ? 1 : 0); for (const g of chunks) { const i = i0 + ((g.userData.k - i0) % 6 + 6) % 6; g.position.z = -i * CH; g.visible = i - i0 < (facing > 0 ? 6 : Wd.sea ? 3 : Wd.land?.far || 5); }
   nShade = 0; shade(S.x, -S.d, .95 + S.y * .2, .95 + S.y * .2, .75 / (1 + S.y * 1.2)); for (const o of live) if (o.m.visible && !o.gone) { const s = o.power ? [.8, .8, .4] : SHADE[o.name] || [o.w * 2.25, o.l * 2.3 + .35, .8]; shade(o.m.position.x, o.m.position.z, ...s); }
   let n = 0; const spin = S.t * 3.4; for (const c of coinList) if (c.on && n < 130 && c.z < -S.d + 5) { coins.setMatrixAt(n++, dummy.compose(pos.set(c.x, c.y + Math.sin(S.t * 3 + c.z * .5) * .05, c.z), quat.setFromAxisAngle(UP, spin + c.z * .22), scl.setScalar(1))); if (c.y < 1.2) shade(c.x, c.z, .8, .5, .42); }
-  coins.count = n; coins.instanceMatrix.needsUpdate = true; shades.count = nShade; shades.instanceMatrix.needsUpdate = true;
-  if (fx.top) fx.top.position.z = -S.d; if (back) { back.position.z = -S.d; back.rotation.y = front ? Math.PI : 0; } if (fx.lamps) fx.lamps.position.z = -Math.floor(S.d / 16) * 16; if (fx.rain) fx.rain.material.uniforms.run.value = S.v; U.flick.value = 1; arch.visible = Wd.length - S.d < 190;
+  coins.count = n; coins.instanceMatrix.needsUpdate = true; if (fx.coinShadow) fx.coinShadow.count = n; for (const [o, m] of shadows) { m.visible = o.parent === root ? o.visible : robot.R.visible; if (m.visible) { o.updateWorldMatrix(true, false); m.matrix.copy(o.matrixWorld); m.matrixWorldNeedsUpdate = true; } } shades.count = nShade; shades.instanceMatrix.needsUpdate = true;
+  if (fx.top) fx.top.position.z = -S.d; if (back) { back.position.z = -S.d; if (!Wd.land) back.rotation.y = front ? Math.PI : 0; } if (fx.lamps) fx.lamps.position.z = -Math.floor(S.d / 16) * 16; if (fx.rain) fx.rain.material.uniforms.run.value = S.v; U.flick.value = 1; arch.visible = Wd.length - S.d < 190;
   const sh = fx.shield; sh.position.set(S.x, S.y + .82, -S.d); const on = sh.material.uniforms.on; on.value = lerp(on.value, S.shield && M !== 'ready' ? 1 : 0, .12); sh.visible = on.value > .02; fx.tick?.(d); fx.stepSparks(d);
 }
 const SHADE = { low: [2, .9, .6], high: [2.3, .5, .4], jelly: [1.8, 1, .3], mine: [1.4, 1.2, .35] };
@@ -197,7 +206,8 @@ const SHADE = { low: [2, .9, .6], high: [2.3, .5, .4], jelly: [1.8, 1, .3], mine
 const show = n => { body.dataset.screen = n; };
 let level = 0, paused = false, going = false;
 function menu() {
-  const el = $('levels'); el.textContent = ''; WORLDS.forEach((w, i) => { const b = document.createElement('button'), open = i === 0 || save.open[i]; b.className = 'lv' + (i === level ? ' sel' : ''); b.disabled = !open; b.innerHTML = `<b>${w.name}</b><small>${open ? (save.best[i] ? 'Best ' + save.best[i] : 'Not played yet') : 'Finish ' + WORLDS[i - 1].name + ' first'}</small>`; b.setAttribute('aria-pressed', i === level); b.onclick = () => choose(i); el.append(b); });
+  const el = $('levels'); el.textContent = ''; WORLDS.forEach((w, i) => { const b = document.createElement('button'), open = i === 0 || w.pro || save.open[i]; b.className = 'lv' + (i === level ? ' sel' : ''); b.disabled = !open; b.innerHTML = `<b>${w.name}</b><small>${open ? (save.best[i] ? 'Best ' + save.best[i] : 'Not played yet') : 'Finish ' + WORLDS[i - 1].name + ' first'}</small>`; b.setAttribute('aria-pressed', i === level); b.onclick = () => choose(i); el.append(b); });
+  if (!WORLDS[2]) for (const n of PRO) { const b = document.createElement('a'); b.className = 'lv lock'; b.href = '/account.html'; b.innerHTML = `<b>${n}</b><small>With PlayAI Pro</small>`; el.append(b); }
   $('intro').textContent = WORLDS[level].start; $('go').textContent = 'Run';
 }
 async function choose(i) { if (i === level || going) return; sound.click(); level = i; menu(); await ready(); }
@@ -210,9 +220,9 @@ function go() {
   const f = () => { if (false) { intro = 1; } else intro = clamp((performance.now() - t0) / 1250, 0, 1); if (intro < 1) return requestAnimationFrame(f); S.mode = 'run'; S.v = 6; going = false; sound.play(w.song); if (!save.best[level]) once('how' + level, phone ? 'Swipe left or right to change lane.' : 'Use the arrow keys. Up jumps, down slides.'); }; f();
 }
 function finish(won) {
-  show('end'); const s = score(), best = save.best[level] || 0, fresh = s > best; if (fresh) save.best[level] = s; save.coins += S.coins; let opened = ''; if (won && WORLDS[level + 1] && !save.open[level + 1]) { save.open[level + 1] = true; opened = WORLDS[level + 1].name + ' is now open.'; } keep();
+  show('end'); const s = score(), best = save.best[level] || 0, fresh = s > best; if (fresh) save.best[level] = s; save.coins += S.coins; let opened = ''; if (won && WORLDS[level + 1] && !WORLDS[level + 1].pro && !save.open[level + 1]) { save.open[level + 1] = true; opened = WORLDS[level + 1].name + ' is now open.'; } keep();
   $('et').textContent = won ? 'You made it!' : { debt: 'Caught by debt', loan: 'Hit by a loan', bills: 'Buried in bills', spend: 'Stopped by a splurge', collector: 'The debt collectors got you' }[S.why] || 'Crashed'; $('es').textContent = s; $('ec').textContent = S.coins; $('ed').textContent = Math.round(clamp(S.d / Wd.length, 0, 1) * 100) + '%'; $('eb').textContent = [fresh && best ? 'New best score!' : fresh ? '' : 'Your best is ' + best + '.', opened].filter(Boolean).join(' ');
-  const L = TIPS[won ? 'win' : S.why] || TIPS.debt; $('tip').textContent = L[tipN++ % L.length]; const nx = won && WORLDS[level + 1]; $('nextb').hidden = !nx; if (nx) $('nextb').textContent = 'Play ' + nx.name; $('againb').className = nx ? '' : 'main'; $('pro').hidden = !(won && !nx); (nx ? $('nextb') : $('againb')).focus({ preventScroll: true }); sound.duck(true);
+  const L = TIPS[won ? 'win' : S.why] || TIPS.debt; $('tip').textContent = L[tipN++ % L.length]; const nx = won && WORLDS[level + 1]; $('nextb').hidden = !nx; if (nx) $('nextb').textContent = 'Play ' + nx.name; $('againb').className = nx ? '' : 'main'; $('pro').hidden = !(won && !nx && !WORLDS[2]); (nx ? $('nextb') : $('againb')).focus({ preventScroll: true }); sound.duck(true);
 }
 let tipN = Math.floor(Math.random() * 4);
 function retry() { sound.click(); sound.duck(false); reset(); intro = 1; show('play'); S.mode = 'run'; S.v = 6; hud(); $('pig').classList.toggle('on', !!S.shield); $('best').textContent = 'Best ' + (save.best[level] || 0); sound.play(Wd.song); }
@@ -244,5 +254,8 @@ function frame(now) {
   requestAnimationFrame(frame); if (!body.classList.contains('ready')) return; const ms = now - last; last = now; const d = clamp(ms / 1000, .001, .05); if (paused) return; advance(d); draw();
   if (ms < 200) { slow = lerp(slow || ms, ms, .04); if (++frames > 70) { if (slow > 24 && Q.ratio > .62) { Q.ratio = Math.max(.6, Q.ratio * .86); resize(); frames = 0; } else if (slow < 13 && Q.ratio < Q.max && frames > 400) { Q.ratio = Math.min(Q.max, Q.ratio * 1.1); resize(); frames = 0; } } }
 }
-if (TEST) window.game = { S, step, advance, draw, lay, coin, place, view, reset, build, load, WORLDS, section, live: () => live, coins: () => coinList, robot: () => robot, camera, film, U, Q, resize, left, right, jump, duck, go, finish, root, renderer, setIntro: x => intro = x, fx, ready, choose, save, chunks: () => chunks };
-show('menu'); menu(); ready().then(() => { if (location.hash !== '#test') requestAnimationFrame(frame); setTimeout(() => WORLDS[1] && save.open[1] && load(WORLDS[1]).catch(() => { }), 4000); });
+// the Pro worlds: the site sends what is in them when PlayAI Pro is on
+const addPro = p => { if (!p?.three || WORLDS[2]) return; for (const w of p.three.worlds) WORLDS.push({ ...w, pro: true }); Object.assign(SIZE, p.three.size); menu(); };
+Promise.resolve(window.PlayAI?.item?.('coin-levels')).then(addPro).catch(() => { });
+if (TEST) window.game = { addPro, SIZE, S, step, advance, draw, lay, coin, place, view, reset, build, load, WORLDS, section, live: () => live, coins: () => coinList, robot: () => robot, camera, film, U, Q, resize, left, right, jump, duck, go, finish, root, renderer, setIntro: x => intro = x, fx, ready, choose, save, chunks: () => chunks };
+show('menu'); menu(); ready().then(() => { if (location.hash !== '#test') requestAnimationFrame(frame); setTimeout(() => !level && WORLDS[1] && save.open[1] && load(WORLDS[1]).catch(() => { }), 4000); });

@@ -1,5 +1,8 @@
 // Coin Dash levels 3 to 6 and the last room of Haunted Castle.
+import { COIN_WORLDS_3D } from './coin-worlds.js';
+
 export const COIN_LEVELS = {
+  three: COIN_WORLDS_3D,
   levels: [
     {id:2,name:'Volcano',emoji:'🌋',color:'#ef4444',speed:6.0,grav:0.55,desc:'Age 26',unlocked:true,diff:'medium-hard', bgColors:['#1a0000','#2d0500','#000'],groundColor:'#7f1d1d', skyElements:'embers',groundDecor:'lava'},
     {id:3,name:'Space',emoji:'🚀',color:'#10b981',speed:6.8,grav:0.45,desc:'Age 30',unlocked:true,diff:'hard', bgColors:['#000008','#000818','#000'],groundColor:'#1a2040', skyElements:'nebula',groundDecor:'space'},
