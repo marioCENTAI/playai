@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Guide: Life Simulator for the Classroom</title>
+<meta name="description" content="A printable guide in English and Greek for a 15 or 30 minute money lesson, ages 15 to 18.">
+<link rel="canonical" href="https://www.playai.live/classroom-guide.html">
+<link rel="stylesheet" href="/classroom.css">
+<style>
+ul{padding-left:22px;margin-top:8px;}
+li{margin-top:5px;max-width:65ch;}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;}
+.btn.quiet{background:#fff;color:var(--blue);}
+table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:17px;}
+td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:9px 12px 9px 0;}
+td:first-child{font-weight:600;}
+.plan td:first-child{white-space:nowrap;width:110px;}
+.step{border-top:2px solid var(--ink);padding-top:14px;margin-top:26px;break-inside:avoid;}
+.step h3{font-size:20px;margin-top:0;}
+.step p{margin-top:8px;}
+.step table td:last-child{white-space:nowrap;text-align:right;padding-right:0;}
+.step table td:first-child{font-weight:400;}
+@media print{header,.actions{display:none;}body{font-size:10.5pt;}main{padding:0;max-width:none;}table{font-size:10pt;}h1{font-size:22pt;}h2{font-size:15pt;margin-top:16pt;break-after:avoid;}.small{font-size:9.5pt;}.step{margin-top:14pt;}@page{margin:16mm;}}
+</style>
+</head>
+<body>
+<header><a id="game" href="/classroom.html"></a><button id="lang"></button></header>
+<main id="app"></main>
+<script src="/classroom-text.js"></script>
+<script>
+const app = document.getElementById('app');
+
+function list(items) {
+  const node = el('ul');
+  items.forEach(item => node.append(el('li', item)));
+  return node;
+}
+function table(rows, cls) {
+  const node = el('table', undefined, cls);
+  const body = el('tbody');
+  rows.forEach(cells => {
+    const row = el('tr');
+    cells.forEach(cell => row.append(el('td', cell)));
+    body.append(row);
+  });
+  node.append(body);
+  return node;
+}
+function labelled(label, text) {
+  const p = el('p');
+  p.append(el('strong', `${label}: `), text);
+  return p;
+}
+function effect(choice, T) {
+  if (choice.luck) return choice.luck.map(signed).join(' / ');
+  if (choice.month) return `${signed(choice.month)} ${T.aMonth}`;
+  return choice.now ? `${signed(choice.now)} ${T.oneOff}` : T.noChange;
+}
+
+function draw() {
+  const T = TEXT[lang];
+  const g = T.g;
+  document.title = g.title;
+  document.getElementById('game').textContent = g.back;
+  document.getElementById('game').href = `/classroom.html?lang=${lang}`;
+  document.getElementById('lang').textContent = T.other;
+  document.getElementById('lang').lang = lang === 'el' ? 'en' : 'el';
+  const print = el('button', g.print, 'btn');
+  print.onclick = () => window.print();
+  const actions = el('div', undefined, 'actions');
+  actions.append(print);
+  app.replaceChildren(el('h1', g.title), el('p', g.lead), actions,
+    el('h2', g.aimT), list(g.aims), el('h2', g.needT), list(g.need),
+    el('h2', g.planT), el('h3', g.plan15), table(g.p15, 'plan'), el('h3', g.plan30), table(g.p30, 'plan'),
+    el('h2', g.oneT), el('p', g.one), el('h2', g.careT), list(g.care), el('h2', g.privT), el('p', g.priv),
+    el('h2', g.wordsT), table(g.words), el('h2', g.decT));
+  STEPS.forEach((step, i) => {
+    const text = T.steps[step.id];
+    const box = el('section', undefined, 'step');
+    box.append(el('h3', `${i + 1}. ${text.title}`), el('p', step.short ? g.in15 : g.in30, 'small'), el('p', text.story),
+      table(text.choices.map((choice, n) => [choice.text, effect(step.choices[n], T)])),
+      labelled(g.key, text.key), labelled(T.discuss, text.talk));
+    app.append(box);
+  });
+  app.append(el('p', g.foot, 'small'));
+}
+
+document.getElementById('lang').onclick = () => { setLang(lang === 'el' ? 'en' : 'el'); draw(); };
+document.documentElement.lang = lang;
+draw();
+</script>
+</body>
+</html>

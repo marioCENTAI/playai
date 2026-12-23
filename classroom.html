@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Simulator for the Classroom: a Money Lesson in English and Greek</title>
+<meta name="description" content="A free 15 or 30 minute money lesson for ages 15 to 18, in English and Greek. No accounts, no adverts, with a printable teacher guide.">
+<link rel="canonical" href="https://www.playai.live/classroom.html">
+<link rel="stylesheet" href="/classroom.css">
+<style>
+.lengths{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;}
+.lengths .btn small{display:block;font-weight:400;font-size:16px;}
+.bar{display:flex;flex-wrap:wrap;gap:6px 30px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:22px;font-size:17px;color:var(--muted);}
+.bar b{color:var(--ink);font-size:20px;margin-left:5px;font-variant-numeric:tabular-nums;}
+.passed{background:var(--soft);border-radius:10px;padding:12px 16px;margin:0 0 20px;max-width:none;}
+.story{font-size:21px;}
+.ask{font-weight:700;font-size:21px;margin-bottom:14px;}
+.choice{display:block;width:100%;text-align:left;font:inherit;font-size:19px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:15px 18px;margin-top:12px;cursor:pointer;}
+.choice:hover:not(:disabled){border-color:var(--blue);}
+.choice:disabled{color:var(--muted);cursor:default;}
+.choice.picked{border-color:var(--blue);background:var(--soft);color:var(--ink);font-weight:600;}
+.after{margin-top:24px;}
+.change::first-letter{text-transform:uppercase;}
+.change{font-size:30px;font-weight:700;margin-top:0;font-variant-numeric:tabular-nums;}
+dl{margin-top:8px;}
+dt{font-weight:700;margin-top:12px;}
+.talk{background:var(--yellow);border-radius:12px;padding:16px 18px;margin:22px 0;max-width:none;}
+.talk b{display:block;}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:17px;}
+td{border-bottom:1px solid var(--line);padding:11px 0;vertical-align:top;}
+td:last-child{text-align:right;white-space:nowrap;padding-left:16px;font-weight:600;}
+.total{font-size:clamp(26px,5vw,38px);font-weight:700;}
+ol{padding-left:24px;margin:10px 0 24px;}
+li{margin-top:6px;}
+</style>
+</head>
+<body>
+<header><a id="guide" href="/classroom-guide.html"></a><button id="lang"></button></header>
+<main id="app"></main>
+<script src="/classroom-text.js"></script>
+<script>
+const app = document.getElementById('app');
+// Everything lives in this variable only. Nothing is stored or sent.
+let game = null;
+
+function begin(length) {
+  const steps = STEPS.filter(step => length === 'long' || step.short);
+  game = { steps, at: 0, picked: null, savings: START, month: 0, months: 0, passed: null, log: [], done: false };
+  draw(true);
+}
+
+function choose(index) {
+  const step = game.steps[game.at];
+  const effect = step.choices[index];
+  const luck = effect.luck ? (Math.random() < 0.5 ? 0 : 1) : null;
+  const now = effect.luck ? effect.luck[luck] : effect.now || 0;
+  game.savings += now;
+  game.month += effect.month || 0;
+  game.picked = index;
+  game.log.push({ id: step.id, index, luck, now, month: effect.month || 0 });
+  draw();
+  document.querySelector('.after').scrollIntoView({ block: 'nearest' });
+}
+
+function wait(months) {
+  game.months += months;
+  game.savings += game.month * months;
+  game.passed = { months, sum: game.month * months };
+}
+
+function next() {
+  if (game.at === game.steps.length - 1) {
+    wait(LAST_YEAR);
+    game.done = true;
+  } else {
+    game.at++;
+    game.picked = null;
+    wait(game.steps[game.at].months);
+  }
+  draw(true);
+}
+
+function effectText(entry) {
+  const T = TEXT[lang];
+  if (entry.month) return `${signed(entry.month)} ${T.aMonth}`;
+  return entry.now ? `${signed(entry.now)} ${T.oneOff}` : T.noChange;
+}
+
+function drawStart(T) {
+  const lengths = el('div', undefined, 'lengths');
+  [['short', T.short, T.shortNote], ['long', T.long, T.longNote]].forEach(([id, label, note]) => {
+    const button = el('button', label, 'btn');
+    button.append(el('small', note));
+    button.onclick = () => begin(id);
+    lengths.append(button);
+  });
+  app.replaceChildren(el('h1', T.title), el('p', T.intro, 'story'), el('p', T.how), el('h2', T.pick), lengths, el('p', T.madeUp, 'small'));
+}
+
+function drawStep(T) {
+  const step = game.steps[game.at];
+  const text = T.steps[step.id];
+  const bar = el('div', undefined, 'bar');
+  [[T.age, 18 + Math.floor(game.months / 12)], [game.savings < 0 ? T.owe : T.savings, euro(Math.abs(game.savings))], [T.monthly, euro(game.month)]].forEach(([label, value]) => {
+    const item = el('span', label);
+    item.append(' ', el('b', value));
+    bar.append(item);
+  });
+  app.replaceChildren(bar);
+  if (game.passed) {
+    const { months, sum } = game.passed;
+    app.append(el('p', sum > 0 ? T.passed(months, euro(sum)) : T.passedNone(months, sum ? euro(-sum) : ''), 'passed'));
+  }
+  app.append(el('p', T.decision(game.at + 1, game.steps.length), 'small'), el('h1', text.title), el('p', text.story, 'story'), el('p', text.ask, 'ask'));
+  text.choices.forEach((choice, i) => {
+    const button = el('button', choice.text, 'choice' + (game.picked === i ? ' picked' : ''));
+    button.disabled = game.picked !== null;
+    button.onclick = () => choose(i);
+    app.append(button);
+  });
+  if (game.picked === null) return;
+
+  const entry = game.log.at(-1);
+  const choice = text.choices[game.picked];
+  const after = el('section', undefined, 'after');
+  after.setAttribute('aria-live', 'polite');
+  const list = el('dl');
+  [[T.maths, entry.luck === null ? choice.maths : choice.maths[entry.luck]], [T.gain, choice.gain], [T.lose, choice.lose]].forEach(([label, value]) => list.append(el('dt', label), el('dd', value)));
+  const talk = el('div', undefined, 'talk');
+  talk.append(el('b', T.discuss), text.talk);
+  const go = el('button', game.at === game.steps.length - 1 ? T.finish : T.next, 'btn');
+  go.onclick = next;
+  after.append(el('p', effectText(entry), 'change'), list, talk, go);
+  app.append(after);
+}
+
+function drawEnd(T) {
+  const table = el('table');
+  const body = el('tbody');
+  game.log.forEach(entry => {
+    const row = el('tr');
+    const what = el('td');
+    what.append(el('strong', T.steps[entry.id].title), el('br'), T.steps[entry.id].choices[entry.index].text);
+    row.append(what, el('td', effectText(entry)));
+    body.append(row);
+  });
+  table.append(body);
+  const questions = el('ol');
+  T.endQuestions.forEach(q => questions.append(el('li', q)));
+  const again = el('button', T.again, 'btn');
+  again.onclick = () => { game = null; draw(true); };
+  app.replaceChildren(el('h1', T.resultTitle), el('p', game.savings < 0 ? T.resultOwe(euro(-game.savings)) : T.resultHave(euro(game.savings)), 'total'),
+    el('p', T.lastYear, 'small'), el('p', T.resultNote), el('h2', T.endTalk), questions, el('h2', T.yourChoices), table, el('p'), again);
+}
+
+function draw(top) {
+  const T = TEXT[lang];
+  document.title = T.title;
+  document.getElementById('guide').textContent = T.guide;
+  document.getElementById('guide').href = `/classroom-guide.html?lang=${lang}`;
+  document.getElementById('lang').textContent = T.other;
+  document.getElementById('lang').lang = lang === 'el' ? 'en' : 'el';
+  if (!game) drawStart(T); else if (game.done) drawEnd(T); else drawStep(T);
+  if (top) scrollTo(0, 0);
+}
+
+document.getElementById('lang').onclick = () => { setLang(lang === 'el' ? 'en' : 'el'); draw(); };
+document.documentElement.lang = lang;
+draw();
+</script>
+</body>
+</html>
