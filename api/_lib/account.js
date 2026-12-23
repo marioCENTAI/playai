@@ -40,7 +40,7 @@ export async function getUser(req) {
 export async function saveToAccount(user, field, value) {
   const response = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(user.id)}`, {
     method: 'PUT',
-    headers: { apikey: secretKey(), Authorization: `Bearer ${secretKey()}`, 'Content-Type': 'application/json' },
+    headers: { apikey: secretKey(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ app_metadata: { [field]: value } })
   });
   if (!response.ok) throw new Error(`Could not save to the account: ${response.status}`);
