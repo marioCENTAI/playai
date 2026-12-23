@@ -393,12 +393,12 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
       <div class="price-amount">€7.99</div>
       <div class="price-period">per month, or €59 a year</div>
       <ul class="price-features">
-        <li>More questions every month</li>
-        <li>Detailed CV review</li>
-        <li>Interview practice</li>
-        <li>Everything in PlayAI Pro</li>
+        <li>200 questions a month</li>
+        <li>CV builder with PDF</li>
+        <li>24 interview questions with example answers</li>
+        <li>Extra levels and rooms in the games</li>
       </ul>
-      <a href="#chat-section" class="price-btn pro">Try CareerAI free</a>
+      <a href="/account.html" class="price-btn pro">See what's in Pro</a>
     </div>
   </div>
 </section>
@@ -471,6 +471,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/account.js"></script>
 <script>
 // ============================================
 // CONFIG
@@ -508,7 +509,6 @@ async function init() {
 function updateQCount() {
   const el = document.getElementById('q-count');
   if(state.user) {
-    el.textContent = '∞ (Pro) or 20 (Free)';
     document.getElementById('questions-left').style.display = 'none';
   } else {
     const remaining = Math.max(0, GUEST_QUESTIONS - state.guestCount);
@@ -550,7 +550,7 @@ async function sendMessage(prefill) {
   try {
     const response = await fetch('/api/chat', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', ...(await PlayAI.headers())},
       body: JSON.stringify({
         feature: 'career',
         messages: state.messages
@@ -570,7 +570,9 @@ async function sendMessage(prefill) {
       localStorage.setItem('careerai_guest_count', state.guestCount);
       updateQCount();
     }
-    addMessage('ai', e.message === 'paused'
+    addMessage('ai', e.message === 'limit'
+      ? "You've used all your CareerAI questions for this month. You get new ones on the 1st."
+      : e.message === 'paused'
       ? "CareerAI isn't answering questions just yet. We're getting it ready for launch, and your free question hasn't been used. Until then, you can take the Life Path quiz or play the Daily Challenge on PlayAI."
       : "I'm having trouble connecting right now. Please try again in a moment.");
   }

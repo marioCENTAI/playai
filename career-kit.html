@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Kit: CV Builder, Interview Practice and Work Messages | PlayAI</title>
+<meta name="description" content="Build a one-page CV, practise interview questions with example answers and copy ready-to-send work messages.">
+<link rel="canonical" href="https://www.playai.live/career-kit.html">
+<meta property="og:title" content="PlayAI Career Kit">
+<meta property="og:description" content="A one-page CV builder, interview practice and ready-to-send work messages.">
+<meta property="og:image" content="https://www.playai.live/og-image.png">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0f766e;--ink:#10201f;--muted:#4b5f5d;--line:#cfdcda;--soft:#f1f7f6;}
+*{box-sizing:border-box;margin:0;padding:0;}
+[hidden]{display:none!important;}
+body{font-family:'DM Sans',sans-serif;background:#fff;color:var(--ink);line-height:1.55;}
+nav{height:60px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);}
+nav a{color:var(--muted);text-decoration:none;font-size:15px;}
+nav .logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--teal);}
+nav .logo span{color:var(--ink);}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 64px;}
+h1{font-family:'Syne',sans-serif;font-size:34px;line-height:1.1;}
+h2{font-size:20px;margin:28px 0 8px;}
+.sub{color:var(--muted);font-size:17px;margin-top:8px;max-width:60ch;}
+.tabs{display:flex;gap:8px;margin:26px 0 22px;border-bottom:1px solid var(--line);overflow-x:auto;}
+.tabs button{font:inherit;font-size:16px;font-weight:500;background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);padding:10px 8px;cursor:pointer;white-space:nowrap;}
+.tabs button[aria-selected=true]{color:var(--teal);border-color:var(--teal);}
+:focus-visible{outline:3px solid #5eead4;outline-offset:2px;}
+.btn{font:inherit;font-size:16px;font-weight:600;background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 20px;cursor:pointer;text-decoration:none;display:inline-block;}
+.btn.quiet{background:none;color:var(--teal);border:1.5px solid var(--line);}
+.lock{background:var(--soft);border-radius:14px;padding:22px;margin:22px 0;}
+.lock p{margin:4px 0 14px;color:var(--muted);}
+label{display:block;font-size:15px;font-weight:500;margin-top:14px;}
+label small{display:block;font-weight:400;color:var(--muted);font-size:14px;}
+input,textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:5px;background:#fff;color:var(--ink);}
+textarea{min-height:96px;resize:vertical;}
+.cv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;}
+#cv{border:1px solid var(--line);padding:32px;font-size:14px;overflow-wrap:anywhere;align-self:start;position:sticky;top:16px;}
+#cv h3{font-size:25px;line-height:1.15;}
+#cv .contact{color:var(--muted);margin-bottom:12px;}
+#cv h4{font-size:14px;color:var(--teal);border-bottom:1px solid var(--line);margin:16px 0 6px;padding-bottom:2px;}
+#cv ul{padding-left:18px;}
+#cv p{white-space:pre-line;}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+details{border-bottom:1px solid var(--line);}
+summary{padding:15px 0;font-size:17px;font-weight:500;cursor:pointer;}
+details p{margin-bottom:12px;color:var(--muted);}
+details p b{color:var(--ink);}
+details .in{padding-bottom:18px;}
+.text{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:16px;margin-bottom:12px;font-size:16px;}
+@media(max-width:760px){.cv-grid{grid-template-columns:minmax(0,1fr);}#cv{position:static;padding:22px;}}
+@media print{body>*:not(main),main>*:not(#tab-cv),.cv-form{display:none!important;}main{padding:0;max-width:none;}.cv-grid{display:block;}#cv{border:none;padding:0;position:static;font-size:11pt;}@page{margin:18mm;}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="/account.js"></script>
+</head>
+<body>
+<nav><a href="/" class="logo">Play<span>AI</span></a><a href="/account.html">Account</a></nav>
+<main>
+  <h1>Career Kit</h1>
+  <p class="sub">Write a clear one-page CV, practise real interview questions, and send the right message at work.</p>
+  <div class="lock" id="lock" hidden>
+    <strong>You're looking at the free part.</strong>
+    <p>You can fill in the CV builder and try two questions and one message. Pro adds saving your CV as a PDF, all 24 questions and all 12 messages.</p>
+    <a class="btn" href="/account.html">See Pro</a>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-cv" aria-controls="tab-cv" aria-selected="true">CV builder</button>
+    <button role="tab" id="t-interview" aria-controls="tab-interview" aria-selected="false">Interview practice</button>
+    <button role="tab" id="t-messages" aria-controls="tab-messages" aria-selected="false">Work messages</button>
+  </div>
+
+  <section id="tab-cv" role="tabpanel" aria-labelledby="t-cv">
+    <div class="cv-grid">
+      <form class="cv-form" id="cv-form">
+        <label>Full name<input name="name" autocomplete="name"></label>
+        <label>Contact line<small>Town, phone and email. Leave out your birth date and full address.</small><input name="contact"></label>
+        <label>Summary<small>Two sentences: what you do, and what you want next.</small><textarea name="summary"></textarea></label>
+        <label>Experience<small>Start a job with its title, place and dates. Put each result on its own line, starting with a dash.</small><textarea name="experience" rows="8" placeholder="Shop assistant, Green Market, 2024 to 2026&#10;- Served about 80 customers a day&#10;- Trained two new colleagues"></textarea></label>
+        <label>Education<textarea name="education"></textarea></label>
+        <label>Skills<small>Separate them with commas. Choose the ones in the job advert that are true for you.</small><textarea name="skills"></textarea></label>
+        <label>Languages, volunteering or projects<textarea name="extra"></textarea></label>
+        <div class="actions"><button type="button" class="btn" id="print">Save as PDF</button><button type="button" class="btn quiet" id="clear">Clear everything</button></div>
+        <p class="sub" id="cv-note" role="status" style="font-size:15px;">Your CV stays on this device. We don't receive it.</p>
+      </form>
+      <article id="cv" aria-label="CV preview"></article>
+    </div>
+  </section>
+  <section id="tab-interview" role="tabpanel" aria-labelledby="t-interview" hidden></section>
+  <section id="tab-messages" role="tabpanel" aria-labelledby="t-messages" hidden></section>
+</main>
+<script>
+const FREE = {
+  questions: [
+    ['Opening', 'Tell me about yourself.', 'Whether you can sum up why you fit, without reciting your CV.', 'Present, past, future: what you do now, one thing that led you here, why this job is next.', "I'm finishing a business course and running the stock for a small bakery at weekends. I found I like sorting out messy systems: I cut our wasted stock by keeping a simple daily list. That's why an operations assistant role appeals to me."],
+    ['Strengths', 'What is your biggest weakness?', 'Honesty and self-awareness.', "A real weakness that isn't central to the job, what you do about it, and what changed.", 'I used to avoid speaking in groups. Last year I volunteered to present our project updates every two weeks. I still get nervous, but I no longer avoid it.']
+  ],
+  scripts: [
+    ['Follow up after an interview', 'The same day or the next morning.', 'Hi [name],\n\nThank you for your time today. I enjoyed hearing about [specific thing they told you], and it made me more interested in the role.\n\nIf you need anything else from me, please let me know.\n\nBest regards,\n[your name]']
+  ]
+};
+const CV_KEY = 'playai_cv';
+const ANSWERS_KEY = 'playai_interview_answers';
+const $ = id => document.getElementById(id);
+let pro = false;
+
+function load(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } }
+function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } }
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function labelled(label, text) {
+  const p = el('p');
+  p.append(el('b', `${label} `), text);
+  return p;
+}
+
+// Tabs
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function choose(tab) {
+  tabs.forEach(t => {
+    t.setAttribute('aria-selected', t === tab);
+    $(t.getAttribute('aria-controls')).hidden = t !== tab;
+  });
+}
+tabs.forEach((tab, i) => {
+  tab.onclick = () => choose(tab);
+  tab.onkeydown = event => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    choose(next);
+    next.focus();
+  };
+});
+
+// CV builder
+const form = $('cv-form');
+const EXAMPLE = {
+  name: 'Your name', contact: 'Town · phone · email', summary: 'Two sentences about what you do and what you want next.',
+  experience: 'Job title, place, dates\n- What you did and the result', education: 'Course, school, year', skills: 'Your strongest skills', extra: ''
+};
+function lines(text) {
+  const out = document.createDocumentFragment();
+  let list;
+  for (const line of text.split('\n').map(l => l.trim()).filter(Boolean)) {
+    if (/^[-•*]/.test(line)) {
+      if (!list) out.append(list = el('ul'));
+      list.append(el('li', line.replace(/^[-•*]\s*/, '')));
+    } else { list = null; out.append(el('p', line)); }
+  }
+  return out;
+}
+function drawCv() {
+  const typed = Object.fromEntries(new FormData(form));
+  const empty = !Object.values(typed).some(v => v.trim());
+  const cv = empty ? EXAMPLE : typed;
+  $('cv').replaceChildren(el('h3', cv.name || 'Your name'), el('p', cv.contact, 'contact'));
+  [['Summary', 'summary'], ['Experience', 'experience'], ['Education', 'education'], ['Skills', 'skills'], ['More about me', 'extra']].forEach(([title, key]) => {
+    if (!cv[key].trim()) return;
+    $('cv').append(el('h4', title), lines(cv[key]));
+  });
+}
+form.onsubmit = event => event.preventDefault();
+form.oninput = () => { save(CV_KEY, Object.fromEntries(new FormData(form))); drawCv(); };
+$('clear').onclick = () => {
+  if ($('clear').dataset.sure) {
+    form.reset();
+    save(CV_KEY, {});
+    drawCv();
+    delete $('clear').dataset.sure;
+    $('clear').textContent = 'Clear everything';
+  } else {
+    $('clear').dataset.sure = '1';
+    $('clear').textContent = 'Tap again to clear';
+  }
+};
+$('print').onclick = () => {
+  if (!pro) { $('cv-note').textContent = 'Saving as a PDF is part of Pro. What you typed is kept on this device.'; return; }
+  window.va('event', { name: 'CV saved' });
+  window.print();
+};
+Object.entries(load(CV_KEY)).forEach(([key, value]) => { if (form.elements[key]) form.elements[key].value = value; });
+
+// Interview practice and messages
+function drawKit(kit) {
+  const answers = load(ANSWERS_KEY);
+  const interview = $('tab-interview');
+  interview.replaceChildren(el('p', 'Write your own answer first, then open the example. Say it out loud: aim for about a minute.', 'sub'));
+  let group;
+  kit.questions.forEach(([section, question, want, how, example]) => {
+    if (section !== group) interview.append(el('h2', group = section));
+    const item = el('details');
+    const inside = el('div', undefined, 'in');
+    const label = el('label', 'Your answer');
+    const box = el('textarea');
+    box.value = answers[question] || '';
+    box.oninput = () => { answers[question] = box.value; save(ANSWERS_KEY, answers); };
+    label.append(box);
+    const show = el('button', 'Show an example', 'btn quiet');
+    show.onclick = () => show.replaceWith(el('div', example, 'text'));
+    const actions = el('div', undefined, 'actions');
+    actions.append(show);
+    inside.append(labelled('What they want to know:', want), labelled('How to answer:', how), label, actions);
+    item.append(el('summary', question), inside);
+    interview.append(item);
+  });
+
+  const messages = $('tab-messages');
+  messages.replaceChildren(el('p', 'Copy a message and change the parts in [brackets].', 'sub'));
+  kit.scripts.forEach(([title, when, text]) => {
+    const item = el('details');
+    const inside = el('div', undefined, 'in');
+    const copy = el('button', 'Copy message', 'btn quiet');
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select the text to copy it'; }
+    };
+    inside.append(labelled('When:', when), el('div', text, 'text'), copy);
+    item.append(el('summary', title), inside);
+    messages.append(item);
+  });
+}
+
+drawCv();
+drawKit(FREE);
+PlayAI.item('career-kit').then(kit => {
+  pro = Boolean(kit);
+  $('lock').hidden = pro;
+  if (kit) drawKit(kit);
+});
+</script>
+</body>
+</html>

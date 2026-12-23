@@ -50,6 +50,7 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
 <meta property="og:image" content="https://www.playai.live/og-image.png">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script src="/account.js"></script>
 </head>
 <body>
 <nav>
@@ -91,18 +92,10 @@ const LEVELS=[
   {id:1,name:'Ocean',emoji:'🌊',color:'#0ea5e9',speed:5.2,grav:0.52,desc:'Age 22',unlocked:false,diff:'medium',
    bgColors:['#000d1a','#001838','#001028'],groundColor:'#0c4a6e',
    skyElements:'bubbles',groundDecor:'ocean'},
-  {id:2,name:'Volcano',emoji:'🌋',color:'#ef4444',speed:6.0,grav:0.55,desc:'Age 26',unlocked:false,diff:'medium-hard',premium:true,
-   bgColors:['#1a0000','#2d0500','#000'],groundColor:'#7f1d1d',
-   skyElements:'embers',groundDecor:'lava'},
-  {id:3,name:'Space',emoji:'🚀',color:'#10b981',speed:6.8,grav:0.45,desc:'Age 30',unlocked:false,diff:'hard',premium:true,
-   bgColors:['#000008','#000818','#000'],groundColor:'#1a2040',
-   skyElements:'nebula',groundDecor:'space'},
-  {id:4,name:'Desert',emoji:'🏜️',color:'#f59e0b',speed:7.5,grav:0.58,desc:'Age 33',unlocked:false,diff:'hard',premium:true,
-   bgColors:['#1a0e00','#2d1800','#000'],groundColor:'#78350f',
-   skyElements:'sand',groundDecor:'desert'},
-  {id:5,name:'Ice',emoji:'❄️',color:'#67e8f9',speed:8.5,grav:0.66,desc:'Age 40',unlocked:false,diff:'extreme',premium:true,
-   bgColors:['#001a20','#002030','#000'],groundColor:'#0e7490',
-   skyElements:'snowflakes',groundDecor:'ice'},
+  {id:2,name:'Volcano',emoji:'🌋',color:'#ef4444',desc:'Age 26',premium:true},
+  {id:3,name:'Space',emoji:'🚀',color:'#10b981',desc:'Age 30',premium:true},
+  {id:4,name:'Desert',emoji:'🏜️',color:'#f59e0b',desc:'Age 33',premium:true},
+  {id:5,name:'Ice',emoji:'❄️',color:'#67e8f9',desc:'Age 40',premium:true},
 ];
 
 // ============================================
@@ -1079,7 +1072,7 @@ function playNext(){
 function showPW(name){
   document.getElementById('ss').style.display='none';
   const ds=document.getElementById('ds');ds.style.display='flex';
-  ds.innerHTML=`<div style="font-size:44px;margin-bottom:8px;">🔒</div><div class="stitle">Premium Level</div><div class="ssub">${name} opens with PlayAI Pro, which is coming soon.</div><button onclick="showStart()" ontouchend="showStart();event.preventDefault();" style="background:transparent;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.1);padding:8px 20px;border-radius:8px;font-size:12px;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">← Back</button>`;
+  ds.innerHTML=`<div style="font-size:44px;margin-bottom:8px;">🔒</div><div class="stitle">Premium Level</div><div class="ssub">${name} opens with PlayAI Pro. Accounts are for ages 16 and over, so ask a parent if you're younger.</div><a href="/account.html" style="display:block;margin-bottom:10px;color:#fbbf24;font-size:14px;">See what's in Pro</a><button onclick="showStart()" ontouchend="showStart();event.preventDefault();" style="background:transparent;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.1);padding:8px 20px;border-radius:8px;font-size:12px;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">← Back</button>`;
 }
 
 async function showDead(completed){
@@ -1109,6 +1102,11 @@ canvas.addEventListener('mousedown',()=>jumpPress());
 // INIT
 // ============================================
 loadProgress();buildLvls();resize();
+PlayAI.item('coin-levels').then(pro=>{
+  if(!pro)return;
+  pro.levels.forEach(lv=>{LEVELS[lv.id]=lv;});
+  buildLvls();
+});
 ctx.fillStyle='#080010';ctx.fillRect(0,0,W,H);
 for(let i=0;i<80;i++){ctx.globalAlpha=Math.random()*0.5+0.1;ctx.fillStyle='#c4b5fd';ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H*0.8,Math.random()*1.5+0.3,0,Math.PI*2);ctx.fill();}
 ctx.globalAlpha=1;
