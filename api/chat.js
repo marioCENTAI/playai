@@ -98,6 +98,8 @@ export default async function handler(req, res) {
     const data = await response.json();
     if (!response.ok) {
       console.error('Claude API error', response.status, data?.error?.type, data?.error?.message);
+      // No API credit: say the AI is paused, because retrying won't help.
+      if (/credit balance/i.test(data?.error?.message || '')) return res.status(503).json({ error: 'paused' });
       return res.status(502).json({ error: 'The AI is unavailable right now.' });
     }
     // Replies can start with a thinking block, so return only the text.
