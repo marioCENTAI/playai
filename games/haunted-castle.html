@@ -101,13 +101,13 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
 </head>
 <body>
 <nav>
-  <a href="https://playai.live" class="nav-logo">👻 Haunted<span>Castle</span></a>
-  <a href="https://playai.live" class="nav-back">← PlayAI</a>
+  <a href="/" class="nav-logo">👻 Haunted<span>Castle</span></a>
+  <a href="/" class="nav-back">← PlayAI</a>
 </nav>
 
 <div id="game">
   <div id="topbar">
-    <div class="tb-item"><div class="tb-val" id="room-val">1/4</div><div class="tb-lbl">Room</div></div>
+    <div class="tb-item"><div class="tb-val" id="room-val">1/2</div><div class="tb-lbl">Room</div></div>
     <div class="tb-item"><div class="tb-val" id="timer-val">10:00</div><div class="tb-lbl">⏱ Time Left</div></div>
     <div class="tb-item"><div class="tb-val" id="score-val">0</div><div class="tb-lbl">⭐ Score</div></div>
     <div class="tb-item"><div class="tb-val" id="hints-val">3</div><div class="tb-lbl">💡 Hints</div></div>
@@ -167,7 +167,7 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
   <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:18px;max-width:280px;line-height:1.6;">You've finished every room that's open today. These are the ones we plan to build next:</div>
   <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;margin-bottom:18px;text-align:left;max-width:280px;">
     <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:2;">
-      🏰 Room 2: The Dungeon<br>🗼 Room 3: The Dark Tower<br>⚰️ Room 4: The Crypt<br>👑 Room 5: The Throne Room
+      🗼 Room 3: The Dark Tower<br>⚰️ Room 4: The Crypt<br>👑 Room 5: The Throne Room
     </div>
   </div>
   <button onclick="window.location.href='/#games'" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:none;padding:13px 32px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;width:100%;max-width:280px;margin-bottom:8px;touch-action:manipulation;">Play another game</button>
@@ -194,6 +194,7 @@ const ROOMS = [
         desc: "Three candles flicker on the wall. Each has a Roman numeral carved beneath it: III, VII, and IV. A riddle on the wall reads: 'Add my flames to find the secret code.'",
         visual: `<div style="font-size:28px;letter-spacing:8px;margin-bottom:8px;">🕯️🕯️🕯️</div><div style="font-size:18px;color:#fbbf24;font-family:Creepster,cursive;letter-spacing:2px;">III + VII + IV = ?</div><div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:6px;">Enter the number</div>`,
         answer: "14",
+        also: ["xiv", "fourteen"],
         hints: ["Roman numerals: III=3, VII=7, IV=4", "3 + 7 + 4 = ?", "The answer is 14"],
         points: 200
       },
@@ -234,6 +235,7 @@ const ROOMS = [
         desc: "A ghost floats before you and speaks: 'The more you take, the more you leave behind. What am I?'",
         visual: `<div style="font-size:48px;margin:8px 0;">👻</div><div style="font-size:12px;color:#c4b5fd;font-style:italic;line-height:1.6;">"The more you take,<br>the more you leave behind.<br>What am I?"</div>`,
         answer: "footsteps",
+        also: ["steps", "footprints"],
         hints: ["Think about walking", "When you walk, what do you leave behind?", "FOOTSTEPS — every step you take leaves one behind"],
         points: 250
       },
@@ -244,6 +246,7 @@ const ROOMS = [
         desc: "A broken clock on the wall shows 3:00. The ghost says: 'If it was 10:00 two hours ago, what time is it now?'",
         visual: `<div style="font-size:48px;margin:8px 0;">🕰️</div><div style="font-size:14px;color:#fbbf24;font-family:Creepster,cursive;">If it was 10:00 two hours ago...<br><br>What time is it NOW?</div>`,
         answer: "12",
+        also: ["1200", "noon", "midnight", "12oclock", "twelve"],
         hints: ["10 + 2 = ?", "Two hours after 10 o'clock is...", "The answer is 12 (noon/midnight)"],
         points: 200
       },
@@ -254,6 +257,7 @@ const ROOMS = [
         desc: "A cracked mirror shows a backwards message. It reads: 'TACS' in the mirror. What animal do you see?",
         visual: `<div style="font-size:48px;margin:8px 0;">🪞</div><div style="font-size:28px;color:#a78bfa;font-family:Creepster,cursive;transform:scaleX(-1);display:inline-block;">TACS</div><div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:8px;">Read the mirror reflection</div>`,
         answer: "cats",
+        also: ["cat"],
         hints: ["Mirrors show things backwards", "Read TACS backwards", "TACS backwards spells CATS"],
         points: 150
       },
@@ -278,16 +282,6 @@ const ROOMS = [
         points: 200
       }
     ],
-    get puzzles() {
-      // Pick 3 random puzzles from pool each game
-      const pool = [...this.puzzlePool];
-      const picked = [];
-      while(picked.length < 3 && pool.length > 0) {
-        const idx = Math.floor(Math.random() * pool.length);
-        picked.push(pool.splice(idx, 1)[0]);
-      }
-      return picked;
-    },
     exitItem: "door",
     exitMsg: "The ancient door creaks open with a groan. You step through into the dark corridor..."
   },
@@ -295,10 +289,47 @@ const ROOMS = [
     id: 1,
     name: "The Dungeon",
     emoji: "⛓️",
-    premium: true,
+    premium: false,
     bg: { sky: "#050010", floor: "#0d001a", wall: "#080015" },
     intro: "Dripping water. Iron chains. You're in the dungeon. Skeletons line the walls. A rusty locked gate blocks your path...",
-    puzzles: [],
+    puzzlePool: [
+      { id: "coin_bags", name: "💰 The Guard's Coin Bags", object: "chest",
+        desc: "The chest holds 3 bags with 12 gold coins in each. The guard takes 6 coins as tax. How many coins are left?",
+        visual: `<div style="font-size:40px;margin:8px 0;">💰💰💰</div><div style="font-size:18px;color:#fbbf24;">3 × 12 − 6 = ?</div>`,
+        answer: "30", hints: ["First work out 3 × 12", "36 coins, then take away 6", "The answer is 30"], points: 200 },
+      { id: "saving_key", name: "🗝️ The 40-Coin Key", object: "chest",
+        desc: "A key costs 40 coins. You save 5 coins every night. How many nights until you can buy it?",
+        visual: `<div style="font-size:48px;margin:8px 0;">🗝️</div><div style="font-size:16px;color:#fbbf24;">40 coins · save 5 a night</div>`,
+        answer: "8", hints: ["Count up in fives until you reach 40", "40 ÷ 5 = ?", "The answer is 8"], points: 200 },
+      { id: "goblin_loan", name: "👺 The Goblin's Loan", object: "chest",
+        desc: "You borrow 10 coins from a goblin. He adds 2 extra coins for every week you owe him. How many coins do you owe after 3 weeks?",
+        visual: `<div style="font-size:48px;margin:8px 0;">👺</div><div style="font-size:16px;color:#fbbf24;">10 coins + 2 a week</div>`,
+        answer: "16", hints: ["3 weeks of 2 extra coins is...", "10 + 6 = ?", "The answer is 16. Borrowing costs extra!"], points: 250 },
+      { id: "broken", name: "💀 The Skull's Riddle", object: "skeleton",
+        desc: "The skull whispers: 'What do you have to break before you can use it?'",
+        visual: `<div style="font-size:48px;margin:8px 0;">💀</div>`,
+        answer: "egg", hints: ["You might have it for breakfast", "A chicken makes it", "An EGG!"], points: 250 },
+      { id: "wetter", name: "🦴 The Bone Rattle Riddle", object: "skeleton",
+        desc: "The bones rattle: 'I get wetter the more I dry. What am I?'",
+        visual: `<div style="font-size:48px;margin:8px 0;">🦴</div>`,
+        answer: "towel", hints: ["You use it after a bath", "It hangs in the bathroom", "A TOWEL!"], points: 250 },
+      { id: "keys", name: "🎵 The Musical Skeleton", object: "skeleton",
+        desc: "The skeleton hums: 'I have lots of keys but I can't open a single lock. What am I?'",
+        visual: `<div style="font-size:48px;margin:8px 0;">🎵</div>`,
+        answer: "piano", also: ["keyboard"], hints: ["You can play a tune on it", "Its keys are black and white", "A PIANO!"], points: 250 },
+      { id: "chain_numbers", name: "⛓️ The Number Chain", object: "chains",
+        desc: "Numbers are scratched on the links: 1, 1, 2, 3, 5, 8, ? Each number is made from the two before it. What comes next?",
+        visual: `<div style="font-size:40px;margin:8px 0;">⛓️</div><div style="font-size:18px;color:#a78bfa;">1 → 1 → 2 → 3 → 5 → 8 → ?</div>`,
+        answer: "13", hints: ["Add the last two numbers", "5 + 8 = ?", "The answer is 13"], points: 200 },
+      { id: "scramble", name: "🔤 The Tangled Letters", object: "chains",
+        desc: "Five letters hang from the chain: N O Y E M. Put them in order to spell something people save.",
+        visual: `<div style="font-size:28px;letter-spacing:8px;color:#a78bfa;margin:12px 0;">NOYEM</div>`,
+        answer: "money", hints: ["It starts with M", "Coins and notes are both this", "MONEY!"], points: 150 },
+      { id: "thirds", name: "🔗 The Shrinking Chain", object: "chains",
+        desc: "The chain gets shorter each time: 81, 27, 9, ? What comes next?",
+        visual: `<div style="font-size:40px;margin:8px 0;">🔗</div><div style="font-size:18px;color:#a78bfa;">81 → 27 → 9 → ?</div>`,
+        answer: "3", hints: ["Divide by the same number each time", "9 ÷ 3 = ?", "The answer is 3"], points: 200 }
+    ],
     exitItem: "gate"
   },
   {
@@ -412,9 +443,44 @@ const SCENES = {
     <!-- Spider -->
     <circle cx="200" cy="145" r="4" fill="#1a0840"/>
     <line x1="200" y1="135" x2="200" y2="145" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+  `,
+  1: `
+    <rect width="400" height="280" fill="#0b0d14"/>
+    <rect y="120" width="400" height="160" fill="#151a26"/>
+    <path d="M0 150H400M0 180H400M0 210H400M50 120V150M130 120V150M210 120V150M290 120V150M370 120V150M90 150V180M170 150V180M250 150V180M330 150V180" stroke="#232b3d"/>
+    <rect y="232" width="400" height="48" fill="#0f131d"/>
+    <rect x="165" y="20" width="70" height="60" rx="35" fill="#1e293b"/>
+    <path d="M180 22V80M200 20V80M220 22V80" stroke="#475569" stroke-width="4"/>
+    <ellipse cx="105" cy="128" rx="6" ry="10" fill="#f97316"/><rect x="103" y="136" width="4" height="16" fill="#78350f"/>
+    <ellipse cx="295" cy="128" rx="6" ry="10" fill="#f97316"/><rect x="293" y="136" width="4" height="16" fill="#78350f"/>
+    <g id="obj-chest" class="clickable" onclick="clickObject('chest')">
+      <path d="M22 196Q22 176 57 176Q92 176 92 196Z" fill="#92400e"/>
+      <rect x="22" y="196" width="70" height="34" rx="3" fill="#78350f"/>
+      <rect x="22" y="194" width="70" height="5" fill="#fbbf24"/>
+      <rect x="51" y="192" width="12" height="14" rx="2" fill="#fbbf24"/>
+      <text x="57" y="246" font-size="10" fill="#c4b5fd" text-anchor="middle" font-family="DM Sans">💰 Chest</text>
+    </g>
+    <g id="obj-chains" class="clickable" onclick="clickObject('chains')">
+      <rect x="132" y="150" width="30" height="76" fill="transparent"/>
+      <g fill="none" stroke="#94a3b8" stroke-width="3"><ellipse cx="147" cy="160" rx="6" ry="9"/><ellipse cx="147" cy="176" rx="6" ry="9"/><ellipse cx="147" cy="192" rx="6" ry="9"/><circle cx="147" cy="212" r="11"/></g>
+      <text x="147" y="246" font-size="10" fill="#c4b5fd" text-anchor="middle" font-family="DM Sans">⛓️ Chains</text>
+    </g>
+    <g id="obj-skeleton" class="clickable" onclick="clickObject('skeleton')">
+      <circle cx="338" cy="182" r="18" fill="#e5e7eb"/><rect x="329" y="194" width="18" height="12" rx="3" fill="#e5e7eb"/>
+      <circle cx="331" cy="181" r="5" fill="#0b0d14"/><circle cx="345" cy="181" r="5" fill="#0b0d14"/>
+      <path d="M334 200V206M338 200V206M342 200V206" stroke="#0b0d14"/>
+      <path d="M314 216L362 226M362 216L314 226" stroke="#e5e7eb" stroke-width="6" stroke-linecap="round"/>
+      <text x="338" y="246" font-size="10" fill="#c4b5fd" text-anchor="middle" font-family="DM Sans">💀 Skeleton</text>
+    </g>
+    <g id="obj-door" onclick="clickObject('door')">
+      <text x="230" y="156" font-size="10" fill="#a78bfa" text-anchor="middle" font-family="DM Sans">🔒 Locked</text>
+      <rect x="200" y="164" width="60" height="96" rx="4" fill="#0b0d14" stroke="#64748b" stroke-width="3"/>
+      <path d="M212 164V260M224 164V260M236 164V260M248 164V260M200 200H260" stroke="#64748b" stroke-width="3"/>
+    </g>
   `
 };
 
+// ============================================
 // ============================================
 // GAME STATE
 // ============================================
@@ -434,6 +500,27 @@ let G = {
 // ============================================
 // INIT
 // ============================================
+// One random puzzle per object, kept for the whole visit to the room.
+function pickPuzzles(room) {
+  const objects = [...new Set(room.puzzlePool.map(p => p.object))];
+  return objects.map(object => {
+    const options = room.puzzlePool.filter(p => p.object === object);
+    return options[Math.floor(Math.random() * options.length)];
+  });
+}
+
+function cleanAnswer(text) {
+  return text.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/^(a|an|the) /, '').replace(/ /g, '');
+}
+
+function startClock() {
+  G.startTime = Date.now();
+  G.timeLeft = 600;
+  document.getElementById('timer-val').classList.remove('warning');
+  clearInterval(G.timerInterval);
+  G.timerInterval = setInterval(tickTimer, 1000);
+}
+
 function init() {
   G.startTime = Date.now();
   G.timeLeft = 600;
@@ -442,8 +529,8 @@ function init() {
   G.hintsLeft = 3;
   G.score = 0;
   G.room = 0;
-  clearInterval(G.timerInterval);
-  G.timerInterval = setInterval(tickTimer, 1000);
+  G.elapsed = 0;
+  startClock();
   loadRoom(0);
 }
 
@@ -453,7 +540,8 @@ function loadRoom(idx) {
   if(room.premium) { showPaywall(); return; }
   G.room = idx;
   G.solved = [];
-  document.getElementById('room-val').textContent = (idx+1)+'/'+ROOMS.length;
+  G.puzzles = pickPuzzles(room);
+  document.getElementById('room-val').textContent = (idx+1)+'/'+ROOMS.filter(r => !r.premium).length;
   // Draw scene
   document.getElementById('scene-svg').innerHTML = SCENES[idx] || SCENES[0];
   // Narrative
@@ -468,7 +556,7 @@ function loadRoom(idx) {
 function buildActions(room) {
   const wrap = document.getElementById('actions');
   wrap.innerHTML = '';
-  room.puzzles.forEach(p => {
+  G.puzzles.forEach(p => {
     const btn = document.createElement('button');
     btn.className = 'act-btn' + (G.solved.includes(p.id) ? ' solved' : '');
     btn.id = 'act-' + p.id;
@@ -486,12 +574,12 @@ function buildActions(room) {
 }
 
 function allSolved() {
-  return ROOMS[G.room].puzzles.every(p => G.solved.includes(p.id));
+  return G.puzzles.every(p => G.solved.includes(p.id));
 }
 
 function clickObject(id) {
   const room = ROOMS[G.room];
-  const puzzle = room.puzzles.find(p => p.object === id);
+  const puzzle = G.puzzles.find(p => p.object === id);
   if(puzzle) {
     if(G.solved.includes(puzzle.id)) {
       setGhost("You already solved this one! ✓ Find the other puzzles! 👀");
@@ -508,7 +596,7 @@ function clickObject(id) {
 // PUZZLE
 // ============================================
 function openPuzzle(id) {
-  const puzzle = ROOMS[G.room].puzzles.find(p => p.id === id);
+  const puzzle = G.puzzles.find(p => p.id === id);
   if(!puzzle) return;
   if(G.solved.includes(id)) {
     setGhost("Already solved! ✓ Great job! 👻");
@@ -532,11 +620,11 @@ function closePuzzle() {
 
 function submitAnswer() {
   if(!G.currentPuzzle) return;
-  const input = document.getElementById('puzzle-input').value.trim().toLowerCase();
-  const answer = G.currentPuzzle.answer.toLowerCase();
+  const input = cleanAnswer(document.getElementById('puzzle-input').value);
+  const accepted = [G.currentPuzzle.answer, ...(G.currentPuzzle.also || [])];
   const fb = document.getElementById('puzzle-feedback');
 
-  if(input === answer || input === answer.replace(/\s/g,'')) {
+  if(accepted.includes(input) && !G.solved.includes(G.currentPuzzle.id)) {
     // CORRECT!
     fb.className = 'puzzle-feedback right';
     fb.style.display = 'block';
@@ -636,6 +724,7 @@ function exitRoom() {
   const secs = elapsed % 60;
   const timeBonus = Math.max(0, (600 - elapsed) * 2);
   G.score += timeBonus;
+  G.elapsed += elapsed;
 
   document.getElementById('win-screen').style.display = 'flex';
   document.getElementById('win-time').textContent = `${mins}:${secs.toString().padStart(2,'0')}`;
@@ -645,6 +734,7 @@ function exitRoom() {
   // Next room button
   const nextRoom = ROOMS[G.room + 1];
   const wrap = document.getElementById('next-room-wrap');
+  wrap.innerHTML = '';
   if(nextRoom) {
     if(nextRoom.premium) {
       wrap.innerHTML = `<button onclick="showPaywall()" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:none;padding:11px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">🔒 Coming soon: ${nextRoom.emoji} ${nextRoom.name}</button>`;
@@ -660,7 +750,7 @@ function exitRoom() {
 async function getWinAI(elapsed, hintsUsed, score) {
   try {
     const prompt = `You are Boo the friendly ghost in "Haunted Castle" escape room on PlayAI.live.
-Player just escaped Room 1: "The Entrance Hall"!
+Player just escaped Room ${G.room + 1}: "${ROOMS[G.room].name}"!
 Time taken: ${Math.floor(elapsed/60)} minutes ${elapsed%60} seconds
 Hints used: ${hintsUsed}
 Final score: ${score}
@@ -759,15 +849,18 @@ function playAgain() {
 
 function nextRoom_() {
   document.getElementById('win-screen').style.display = 'none';
+  G.hintsLeft = 3;
+  G.hintsUsed = 0;
+  startClock();
   loadRoom(G.room + 1);
 }
 
 function shareResult() {
-  const elapsed = Math.floor((Date.now() - G.startTime) / 1000);
+  const elapsed = G.elapsed;
   const mins = Math.floor(elapsed / 60);
   const secs = elapsed % 60;
   const text = `👻 I escaped the Haunted Castle in ${mins}m ${secs}s with a score of ${G.score}! Can you beat me? 🏰 playai.live/games/haunted-castle.html`;
-  if(navigator.share) navigator.share({title:'Haunted Castle Escape', text, url:'https://playai.live/games/haunted-castle.html'});
+  if(navigator.share) navigator.share({title:'Haunted Castle Escape', text, url:'https://www.playai.live/games/haunted-castle.html'});
   else navigator.clipboard.writeText(text).then(() => alert('Copied to clipboard!'));
 }
 

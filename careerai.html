@@ -197,12 +197,12 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
 <body>
 
 <nav>
-  <a href="https://playai.live" class="nav-logo">Career<span>AI</span></a>
+  <a href="/" class="nav-logo">Career<span>AI</span></a>
   <div class="nav-links">
     <a href="#features" class="nav-link">Features</a>
     <a href="#chat-section" class="nav-link">Try it</a>
     <a href="#pricing" class="nav-link">Pricing</a>
-    <a href="https://playai.live" class="nav-link">PlayAI</a>
+    <a href="/" class="nav-link">PlayAI</a>
     <a href="#chat-section" class="nav-cta">Start free →</a>
   </div>
 </nav>
@@ -384,7 +384,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
         <li>Career discovery</li>
         <li>CV feedback</li>
         <li>Interview tips</li>
-        <li>6 languages</li>
+        <li>Ask in 50+ languages</li>
       </ul>
       <a href="#chat-section" class="price-btn free">Get started free</a>
     </div>
@@ -409,7 +409,6 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
       <div class="price-period">per month</div>
       <ul class="price-features">
         <li>Everything in Pro</li>
-        <li>Everything in Pro</li>
         <li>All future AI tools</li>
         <li>Priority support</li>
         <li>API access</li>
@@ -426,7 +425,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
   <div class="faq-list">
     <div class="faq-item" onclick="var a=this.querySelector('.faq-a');a.style.display=a.style.display==='block'?'none':'block';this.querySelector('.faq-q').style.color=a.style.display==='block'?'#0d9488':''">
       <div class="faq-q">Is CareerAI better than a human career coach?</div>
-      <div class="faq-a">CareerAI gives you instant, 24/7 access to expert-level career advice at a fraction of the cost. While a human coach brings personal experience, CareerAI has been trained on thousands of career resources and gives consistent, unbiased advice anytime you need it.</div>
+      <div class="faq-a">CareerAI gives you instant, 24/7 access to expert-level career advice at a fraction of the cost. While a human coach brings personal experience, CareerAI is there whenever you need a second opinion. For big decisions, use both.</div>
     </div>
     <div class="faq-item" onclick="var a=this.querySelector('.faq-a');a.style.display=a.style.display==='block'?'none':'block';this.querySelector('.faq-q').style.color=a.style.display==='block'?'#0d9488':''">
       <div class="faq-q">What languages does CareerAI support?</div>
@@ -438,7 +437,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
     </div>
     <div class="faq-item" onclick="var a=this.querySelector('.faq-a');a.style.display=a.style.display==='block'?'none':'block';this.querySelector('.faq-q').style.color=a.style.display==='block'?'#0d9488':''">
       <div class="faq-q">How is CareerAI different from ChatGPT?</div>
-      <div class="faq-a">CareerAI is specifically trained and prompted for career coaching — it understands job markets, CV standards, interview techniques, and salary benchmarks. It gives focused career advice rather than general AI responses.</div>
+      <div class="faq-a">CareerAI is set up specifically for career coaching. It focuses on job markets, CV standards, interview techniques, and salary benchmarks. It gives focused career advice rather than general AI responses.</div>
     </div>
     <div class="faq-item" onclick="var a=this.querySelector('.faq-a');a.style.display=a.style.display==='block'?'none':'block';this.querySelector('.faq-q').style.color=a.style.display==='block'?'#0d9488':''">
       <div class="faq-q">Can I cancel my subscription anytime?</div>
@@ -451,7 +450,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
 <footer>
   <div class="footer-logo">CareerAI</div>
   <div class="footer-links">
-    <a href="https://playai.live">PlayAI</a>
+    <a href="/">PlayAI</a>
     <a href="https://centai.org">CentAI</a>
     <a href="mailto:mroussis@icloud.com">Contact</a>
     <a href="https://centai.org/privacy.html">Privacy</a>
@@ -700,6 +699,13 @@ async function handleAuth() {
 // FAQ
 function toggleFaq(el) {
   el.classList.toggle('open');
+}
+
+// Life Path links here with a first message ready to send.
+const context = new URLSearchParams(location.search).get('context');
+if(context) {
+  document.getElementById('chat-input').value = context.slice(0, 500);
+  document.getElementById('chat-section').scrollIntoView();
 }
 
 // Init

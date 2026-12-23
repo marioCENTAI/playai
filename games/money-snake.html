@@ -80,8 +80,8 @@ nav{padding:0 16px;height:48px;display:flex;align-items:center;justify-content:s
 </head>
 <body>
 <nav>
-  <a href="https://playai.live" class="nav-logo">Play<span>AI</span></a>
-  <a href="https://playai.live" class="nav-back">← PlayAI</a>
+  <a href="/" class="nav-logo">Play<span>AI</span></a>
+  <a href="/" class="nav-back">← PlayAI</a>
 </nav>
 
 <div id="game-wrapper">
@@ -222,9 +222,10 @@ function ricoTip(){ ricoSay(RICO_TIPS[Math.floor(Math.random()*RICO_TIPS.length)
 // ============================================
 // STATE
 // ============================================
+function savedBest(){try{return Number(localStorage.getItem('playai_money_snake_best'))||0;}catch(e){return 0;}}
 let S = {
   snake:[], dir:{x:1,y:0}, nextDir:{x:1,y:0},
-  items:[], score:0, highScore:0, level:1,
+  items:[], score:0, highScore:savedBest(), level:1,
   lives:3, speed:160, loop:null, running:false,
   shielded:false, shieldTimer:null,
   coins:0, bombs:0, gems:0, stars:0,
@@ -335,7 +336,7 @@ function checkLevel(){
 
 async function gameOver(){
   clearInterval(S.loop); S.running=false;
-  if(S.score>S.highScore) S.highScore=S.score;
+  if(S.score>S.highScore){S.highScore=S.score;try{localStorage.setItem('playai_money_snake_best',S.highScore);}catch(e){}}
   document.getElementById('best-val').textContent='€'+S.highScore;
   const modal=document.getElementById('ai-modal');
   document.getElementById('modal-score').textContent='€'+S.score;
@@ -370,6 +371,7 @@ function closeModal(){ document.getElementById('ai-modal').style.display='none';
 
 function updateHUD(){
   document.getElementById('score-val').textContent='€'+S.score;
+  document.getElementById('best-val').textContent='€'+S.highScore;
   document.getElementById('level-val').textContent=S.level+(S.shielded?' 🛡️':'');
   const prog=(S.score%100);
   document.getElementById('bar-fill').style.width=prog+'%';

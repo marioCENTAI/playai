@@ -14,8 +14,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <!-- PRIMARY SEO -->
-<title>AI Business Coach for Smarter Decisions and Business Growth | PlayAI</title>
-<meta name="description" content="Grow your business with AI-powered insights, planning, and decision support. Explore intelligent tools designed to improve productivity, strategy, and long-term business success.">
+<title>Free Money & Career Games with AI Coaching | PlayAI</title>
+<meta name="description" content="Learn money, career and life skills through free games, a daily challenge and AI coaching. Made for ages 13 to 25. No sign-up needed to play.">
 <meta name="keywords" content="AI games, free escape room game, haunted castle game, life simulator game, money games for kids, AI finance advisor, educational games, financial games, AI tools, brain games, puzzle games online, free games online">
 <meta name="author" content="PlayAI">
 <meta name="robots" content="index, follow">
@@ -190,6 +190,13 @@
   #games p { color: rgba(255,255,255,0.6); }
   .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 48px; position: relative; }
   .game-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg); padding: 32px 28px; transition: all 0.2s; cursor: pointer; }
+  a.game-card { display: block; text-decoration: none; color: inherit; }
+  .daily-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 40px 0 -24px; padding: 26px 28px; border-radius: var(--radius-lg); background: var(--purple); color: #fff; text-decoration: none; }
+  .daily-card:hover { background: #6d28d9; }
+  .daily-card h3 { font-family: 'Syne', sans-serif; font-size: 22px; margin-bottom: 6px; }
+  #games .daily-card p { font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.88); margin: 0; }
+  .daily-cta { flex-shrink: 0; background: #fff; color: var(--purple-dark); font-weight: 600; font-size: 15px; padding: 12px 20px; border-radius: 10px; }
+  .stat-num { white-space: nowrap; }
   .game-card:hover { background: rgba(124,58,237,0.15); border-color: var(--purple-light); transform: translateY(-4px); }
   .game-emoji { font-size: 40px; margin-bottom: 16px; display: block; }
   .game-card h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 8px; }
@@ -241,6 +248,8 @@
     .nav-links a:not(.nav-cta) { display: none; }
     .hero-stats { gap: 28px; }
     h1 { letter-spacing: -1px; }
+    .stat-num { font-size: 26px; }
+    .daily-card { flex-direction: column; align-items: flex-start; }
     .pricing-card { padding: 28px 20px; }
     .pricing-card.featured { transform: scale(1); }
     .plan-price { font-size: 40px; }
@@ -256,27 +265,96 @@
 <nav>
   <a href="/" class="nav-logo">Play<span>AI</span></a>
   <div class="nav-links">
-    <a href="#ai-tools">AI Tools</a>
+    <a href="/daily.html">Daily Challenge</a>
     <a href="#games">Games</a>
+    <a href="#ai-tools">AI Tools</a>
     <a href="#pricing">Pricing</a>
-    <a href="#ai-tools" class="nav-cta">Explore free →</a>
+    <a href="#games" class="nav-cta">Play free →</a>
   </div>
 </nav>
 
 <!-- HERO -->
 <section id="hero">
   <div class="hero-bg"></div>
-  <div class="hero-badge">✦ For Ages 13–25 · AI + Games · 50+ Languages</div>
+  <div class="hero-badge">For Ages 13–25 · AI + Games · 50+ Languages</div>
   <h1>Learn real life skills<br><em>through AI and games.</em></h1>
-  <p class="hero-sub">PlayAI is where young people learn money, career and life skills — through AI coaching and addictive games. Not school. Not boring. Actually useful.</p>
+  <p class="hero-sub">PlayAI is where young people learn money, career and life skills — through AI coaching and games you'll actually enjoy. Not school. Not boring. Actually useful.</p>
   <div class="hero-btns">
     <a href="#games" class="btn-primary">Play free games →</a>
     <a href="#ai-tools" class="btn-ghost">Explore AI Tools</a>
   </div>
   <div class="hero-stats">
     <div class="stat"><div class="stat-num">13–25</div><div class="stat-label">Target Age</div></div>
-    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Smart Games</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Smart Games</div></div>
     <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Languages</div></div>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section id="games">
+  <div style="position:relative;">
+    <div class="section-label">Learn by Playing</div>
+    <div class="section-title">Real life skills. Game format.</div>
+    <p style="max-width:520px;margin-bottom:0;">Every game teaches something real. Finance. Career. Life decisions. All powered by AI coaching.</p>
+    <a class="daily-card" href="/daily.html">
+      <div>
+        <h3>Daily Challenge</h3>
+        <p id="daily-line">Three quick questions on money, work and life. New ones every day.</p>
+      </div>
+      <span class="daily-cta">Play today's</span>
+    </a>
+    <div class="games-grid">
+
+      <a class="game-card" href="/life-path.html">
+        <span class="game-emoji">🔮</span>
+        <h3>Life Path</h3>
+        <p>Answer 15 questions and AI reveals your perfect career, money style and life path. Discover who you really are.</p>
+        <div class="game-meta">
+          <span class="game-badge free">Free</span>
+          <span class="game-stars">🤖 AI Powered · Ages 13–35</span>
+        </div>
+      </a>
+      <a class="game-card" href="/games/life-simulator.html">
+        <span class="game-emoji">🌟</span>
+        <h3>Life Simulator</h3>
+        <p>Make financial decisions from age 18 to 35. Your AI coach analyses every choice in real time. How wealthy will you be?</p>
+        <div class="game-meta">
+          <span class="game-badge free">Free</span>
+          <span class="game-stars">🤖 AI Powered</span>
+        </div>
+      </a>
+      <a class="game-card" href="/games/money-snake.html">
+        <span class="game-emoji">🐍</span>
+        <h3>Money Snake</h3>
+        <p>Collect coins, avoid debt bombs! Rico your AI coach reacts to every move and teaches real money lessons.</p>
+        <div class="game-meta">
+          <span class="game-badge free">Free</span>
+          <span class="game-stars">🤖 AI Coached · Ages 7+</span>
+        </div>
+      </a>
+      <a class="game-card" href="/games/coin-dash.html">
+        <span class="game-emoji">🪙</span>
+        <h3>Coin Dash</h3>
+        <p>Run, jump and collect coins! Avoid debt spikes in this fast-paced runner. AI coaching after each run.</p>
+        <div class="game-meta">
+          <span class="game-badge free">Free</span>
+          <span class="game-stars">🤖 AI Coached · Ages 7+</span>
+        </div>
+      </a>
+      <a class="game-card" href="/games/haunted-castle.html">
+        <span class="game-emoji">🏰</span>
+        <h3>Haunted Castle</h3>
+        <p>Escape the haunted castle! Two rooms of spooky puzzles, with AI hints from Boo the Ghost. Ages 8-14.</p>
+        <div class="game-meta">
+          <span class="game-badge free">Free</span>
+          <span class="game-stars">👻 AI Powered · Ages 8+</span>
+        </div>
+      </a>
+      
+      </div>
+      
+      </div>
+      
   </div>
 </section>
 
@@ -293,7 +371,7 @@
       <p>Your personal AI finance advisor. Budgets, investments, business financials, and live market data in 50+ languages.</p>
       <div class="tool-cta">Try CentAI free →</div>
     </a>
-    <a href="https://playai.live/careerai.html" class="tool-card" style="text-decoration:none;color:inherit;">
+    <a href="/careerai.html" class="tool-card" style="text-decoration:none;color:inherit;">
       <div class="tool-icon" style="background:linear-gradient(135deg,#0d9488,#0f766e);">💼</div>
       <div class="tool-badge live">✓ Live</div>
       <h3>CareerAI — Career</h3>
@@ -321,67 +399,6 @@
       <p>Your AI personal trainer and nutrition coach. Workout plans, meal tracking, and progress coaching — free to start.</p>
       <a href="mailto:mroussis@icloud.com?subject=Waitlist" style="color:var(--purple-light);text-decoration:none;">Join waitlist →</a>
     </div>
-  </div>
-</section>
-
-<!-- GAMES -->
-<section id="games">
-  <div style="position:relative;">
-    <div class="section-label">Learn by Playing</div>
-    <div class="section-title">Real life skills. Game format.</div>
-    <p style="max-width:520px;margin-bottom:0;">Every game teaches something real. Finance. Career. Life decisions. All powered by AI coaching.</p>
-    <div class="games-grid">
-
-      <div class="game-card" onclick="window.open('https://playai.live/life-path.html','_blank')">
-        <span class="game-emoji">🔮</span>
-        <h3>Life Path</h3>
-        <p>Answer 15 questions and AI reveals your perfect career, money style and life path. Discover who you really are.</p>
-        <div class="game-meta">
-          <span class="game-badge free">Free</span>
-          <span class="game-stars">🤖 AI Powered · Ages 13–35</span>
-        </div>
-      </div>
-      <div class="game-card" onclick="window.open('https://playai.live/games/life-simulator.html','_blank')">
-        <span class="game-emoji">🌟</span>
-        <h3>Life Simulator</h3>
-        <p>Make financial decisions from age 18 to 35. Your AI coach analyses every choice in real time. How wealthy will you be?</p>
-        <div class="game-meta">
-          <span class="game-badge free">Free</span>
-          <span class="game-stars">🤖 AI Powered</span>
-        </div>
-      </div>
-      <div class="game-card" onclick="window.open('https://playai.live/games/money-snake.html','_blank')">
-        <span class="game-emoji">🐍</span>
-        <h3>Money Snake</h3>
-        <p>Collect coins, avoid debt bombs! Rico your AI coach reacts to every move and teaches real money lessons.</p>
-        <div class="game-meta">
-          <span class="game-badge free">Free</span>
-          <span class="game-stars">🤖 AI Coached · Ages 7+</span>
-        </div>
-      </div>
-      <div class="game-card" onclick="window.open('https://playai.live/games/coin-dash.html','_blank')">
-        <span class="game-emoji">🪙</span>
-        <h3>Coin Dash</h3>
-        <p>Run, jump and collect coins! Avoid debt spikes in this fast-paced runner. 4 levels with AI coaching after each run.</p>
-        <div class="game-meta">
-          <span class="game-badge free">Free</span>
-          <span class="game-stars">🤖 AI Coached · Ages 7+</span>
-        </div>
-      </div>
-      <div class="game-card" onclick="window.open('https://playai.live/games/haunted-castle.html','_blank')">
-        <span class="game-emoji">🏰</span>
-        <h3>Haunted Castle</h3>
-        <p>Escape the haunted castle! Solve spooky puzzles, get AI hints from Boo the Ghost. Ages 8-14.</p>
-        <div class="game-meta">
-          <span class="game-badge free">Free</span>
-          <span class="game-stars">👻 AI Powered · Ages 8+</span>
-        </div>
-      </div>
-      
-      </div>
-      
-      </div>
-      
   </div>
 </section>
 
@@ -429,7 +446,7 @@
       <h3 style="margin-bottom:6px;">Starter</h3>
       <p style="font-family:Syne,sans-serif;font-size:28px;font-weight:800;color:#fff;margin-bottom:2px;line-height:1;">€0</p>
       <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:16px;">free forever</p>
-      <p style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:16px;">✦ Free games access<br>✦ Life Path quiz free<br>✦ All AI tools 20 questions/month<br>✦ 6 languages</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:16px;">✦ Free games access<br>✦ Life Path quiz free<br>✦ All AI tools 20 questions/month<br>✦ Ask in 50+ languages</p>
       <a href="#ai-tools" style="display:block;text-align:center;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);font-size:13px;font-weight:500;text-decoration:none;font-family:DM Sans,sans-serif;">Get started free</a>
     </div>
 
@@ -466,5 +483,12 @@
 </footer>
 
 
+<script>
+// Show the visitor's Daily Challenge streak if they have one.
+try {
+  const daily = JSON.parse(localStorage.getItem('playai_daily'));
+  if (daily && daily.streak > 1) document.getElementById('daily-line').textContent = `Your best run is ${daily.best} days. Come back every day to keep going.`;
+} catch (e) {}
+</script>
 </body>
 </html>

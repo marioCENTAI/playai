@@ -187,8 +187,8 @@ footer a{color:var(--purple-light);text-decoration:none;}
 </head>
 <body>
 <nav>
-  <a href="https://playai.live" class="nav-logo">Play<span>AI</span></a>
-  <a href="https://playai.live" class="nav-back">← PlayAI</a>
+  <a href="/" class="nav-logo">Play<span>AI</span></a>
+  <a href="/" class="nav-back">← PlayAI</a>
 </nav>
 <div id="gc">
 
@@ -202,9 +202,10 @@ footer a{color:var(--purple-light);text-decoration:none;}
     <span class="feat">⏱️ Time pressure</span>
     <span class="feat">⚡ Plot twists</span>
     <span class="feat">📊 Wealth tracker</span>
-    <span class="feat">🏆 Leaderboard</span>
+    <span class="feat">🏆 Personal bests</span>
     <span class="feat">🤖 AI coaching</span>
   </div>
+  <p id="challenge-note" style="display:none;margin:0 0 16px;font-size:16px;font-weight:600;color:#fbbf24;"></p>
   <input id="name-input" type="text" placeholder="What's your name?" maxlength="20"/>
   <button class="start-btn" onclick="startGame()">Begin my life →</button>
   <p class="free-note">Free: Ages 18–35 · Ages 35–65 coming later</p>
@@ -246,7 +247,7 @@ footer a{color:var(--purple-light);text-decoration:none;}
   </div>
   <div class="timer-wrap" id="timer-wrap">
     <div class="timer-bar"><div class="timer-fill green" id="timer-fill"></div></div>
-    <div class="timer-label" id="timer-label">20</div>
+    <div class="timer-label" id="timer-label">45</div>
   </div>
   <div class="scenario-card">
     <div class="scenario-meta">
@@ -278,9 +279,10 @@ footer a{color:var(--purple-light);text-decoration:none;}
     <div class="end-wealth" id="end-wealth">€0</div>
     <div class="end-rating" id="end-rating"></div>
     <div class="end-percentile" id="end-percentile"></div>
+    <div class="end-percentile" id="challenge-result"></div>
   </div>
   <div class="lb-panel">
-    <div class="lb-hdr">🏆 How You Compare (example players)</div>
+    <div class="lb-hdr">🏆 Your best lives</div>
     <div id="lb-rows"></div>
   </div>
   <div class="timeline">
@@ -292,7 +294,7 @@ footer a{color:var(--purple-light);text-decoration:none;}
     <div id="final-ai-text"><span class="ai-typing">Preparing your life analysis...</span></div>
   </div>
   <div class="share-row">
-    <button class="share-btn" onclick="shareResult()">📤 Share result</button>
+    <button class="share-btn" onclick="shareResult()">📤 Challenge a friend</button>
     <button class="share-btn" onclick="copyResult()">📋 Copy score</button>
   </div>
   <div class="paywall-card">
@@ -311,13 +313,13 @@ footer a{color:var(--purple-light);text-decoration:none;}
   </div>
 </div>
 </div>
-<footer><a href="https://playai.live">PlayAI</a> · <a href="https://centai.org">CentAI Finance Advisor</a> · <a href="mailto:mroussis@icloud.com">Contact</a></footer>
+<footer><a href="/">PlayAI</a> · <a href="https://centai.org">CentAI Finance Advisor</a> · <a href="mailto:mroussis@icloud.com">Contact</a></footer>
 
 <script>
 // ============================================
 // CONFIG
 // ============================================
-const CONFIG={FREE_CHAPTERS:6,TIMER_SECONDS:20,PAYWALL_URL:'https://playai.live/#pricing'};
+const CONFIG={FREE_CHAPTERS:6,TIMER_SECONDS:45,PAYWALL_URL:'/#pricing'};
 
 // ============================================
 // LIFE STAGES
@@ -540,14 +542,14 @@ const RANDOM_EVENTS=[
   {hdr:'💻 Freelance windfall',body:"A side project you almost forgot about just paid out. Unexpected €800.",impact:800,type:'lucky'},
 ];
 
-// LEADERBOARD (fake but realistic)
-const LEADERBOARD=[
-  {name:'Alexandra M.',wealth:247000},
-  {name:'Carlos R.',wealth:198000},
-  {name:'Priya K.',wealth:156000},
-  {name:'David L.',wealth:134000},
-  {name:'Fatima A.',wealth:89000},
-];
+// YOUR BEST LIVES (saved on this device)
+const BESTS_KEY='playai_life_simulator';
+function loadBests(){try{const b=JSON.parse(localStorage.getItem(BESTS_KEY));return Array.isArray(b)?b:[];}catch(e){return [];}}
+function addBest(run){
+  const bests=[...loadBests(),run].sort((a,b)=>b.wealth-a.wealth).slice(0,5);
+  try{localStorage.setItem(BESTS_KEY,JSON.stringify(bests));}catch(e){}
+  return bests;
+}
 
 // ============================================
 // ACTIVE SCENARIO SET (randomised each game)
@@ -697,7 +699,7 @@ Smart decisions: ${smart}/${total}
 Write a compelling 4-sentence personal analysis:
 1. Their single greatest financial strength — based on actual decisions they made
 2. The ONE decision that cost them the most — be specific with a number (e.g. "choosing X at age Y cost you approximately €Z in future wealth")
-3. One specific, actionable real-life step they should take THIS WEEK (be very concrete — e.g. "open a DEGIRO account and set up a €150/month auto-investment in VWRA")
+3. One specific, actionable real-life step they should take THIS WEEK (be concrete, e.g. "track your spending for 7 days" or "set up an automatic monthly transfer to savings"; never name specific investment products, funds or brokers)
 4. An inspiring close — use their name, make them want to keep improving
 
 Write like a brilliant mentor who genuinely cares. No bullet points. Direct and warm.`;
@@ -744,11 +746,13 @@ function renderScenario(){
   maybeShowEvent();
   const list=document.getElementById('choices-list');
   list.innerHTML='';
-  ['A','B','C','D'].forEach((l,i)=>{
-    if(!s.choices[i]) return;
+  const order=s.choices.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  order.forEach((i,pos)=>{
     const btn=document.createElement('button');
     btn.className='choice-btn';
-    btn.innerHTML=`<span class="choice-letter">${l}</span><span>${s.choices[i].text}</span>`;
+    btn.innerHTML=`<span class="choice-letter">${"ABCD"[pos]}</span><span>${s.choices[i].text}</span>`;
+    btn.dataset.choice=i;
     btn.onclick=()=>selectChoice(i);
     list.appendChild(btn);
   });
@@ -765,9 +769,9 @@ async function selectChoice(i){
   state.wealthHistory.push(state.wealth);
   state.decisions.push({age:s.age,choice:c.text,good:c.good,change:c.wealthChange});
   state.allDecisions.push({age:s.age,scenario:s.narrative.substring(0,80),choice:c.text,good:c.good});
-  document.querySelectorAll('.choice-btn').forEach((b,idx)=>{
+  document.querySelectorAll('.choice-btn').forEach(b=>{
     b.disabled=true;
-    if(idx===i) b.classList.add(c.good?'selected-good':'selected-bad');
+    if(Number(b.dataset.choice)===i) b.classList.add(c.good?'selected-good':'selected-bad');
     else b.classList.add('dimmed');
   });
   if(c.wealthChange!==0){popMoney(c.wealthChange,c.wealthChange>0);flash(c.wealthChange>0?'green':'red');}
@@ -794,6 +798,7 @@ function nextScenario(){
 }
 
 async function showEnd(){
+  track('Life Simulator finished');
   clearInterval(state.timer);
   document.getElementById('game-screen').style.display='none';
   document.getElementById('end-screen').style.display='block';
@@ -808,20 +813,30 @@ async function showEnd(){
   const ew=document.getElementById('end-wealth');
   ew.textContent=fmt(state.wealth);ew.className='end-wealth '+wc;
   document.getElementById('end-rating').textContent=rating+' · '+state.smartMoves+'/'+state.totalDecisions+' smart decisions';
-  const all=[...LEADERBOARD.map(l=>l.wealth),state.wealth].sort((a,b)=>b-a);
-  const rank=all.indexOf(state.wealth)+1;
-  document.getElementById('end-percentile').textContent='Ranked #'+rank+' against our example players';
-  const combined=[...LEADERBOARD,{name:state.playerName+' 👈 you',wealth:state.wealth,isYou:true}].sort((a,b)=>b.wealth-a.wealth).slice(0,6);
-  document.getElementById('lb-rows').innerHTML=combined.map((p,i)=>`<div class="lb-row"><span class="lb-rank">${i+1}</span><span class="lb-name ${p.isYou?'lb-you':''}">${p.name}</span><span class="lb-score">${fmt(p.wealth)}</span></div>`).join('');
+  const run={name:state.playerName,wealth:state.wealth,at:Date.now()};
+  const bests=addBest(run);
+  if(challenge) document.getElementById('challenge-result').textContent=state.wealth>challenge.wealth?`You beat ${challenge.name}'s ${fmt(challenge.wealth)}!`:`${challenge.name} still leads with ${fmt(challenge.wealth)}. Try again?`;
+  const rank=bests.findIndex(b=>b.at===run.at);
+  document.getElementById('end-percentile').textContent=rank===0&&bests.length>1?'Your best life yet!':'';
+  document.getElementById('lb-rows').replaceChildren(...bests.map((p,i)=>{
+    const row=document.createElement('div');row.className='lb-row';
+    [['lb-rank',i+1],['lb-name'+(i===rank?' lb-you':''),p.name+(i===rank?' (this life)':'')],['lb-score',fmt(p.wealth)]].forEach(([cls,text])=>{
+      const cell=document.createElement('span');cell.className=cls;cell.textContent=text;row.appendChild(cell);
+    });
+    return row;
+  }));
   document.getElementById('timeline-rows').innerHTML=state.decisions.map(d=>`<div class="timeline-row"><span class="t-age">Age ${d.age}</span><span class="t-text">${d.choice.substring(0,55)}${d.choice.length>55?'...':''}</span><span class="t-result ${d.good?'good':'bad'}">${d.good?'✓':'✗'} ${d.change!==0?(d.change>0?'+':'')+fmt(Math.abs(d.change)):''}</span></div>`).join('');
   const aiText=await callAI(buildFinalPrompt(state.playerName,state.wealth,state.smartMoves,state.totalDecisions,state.allDecisions));
-  document.getElementById('final-ai-text').textContent=aiText||`${state.playerName}, you showed ${score>=0.5?'genuine financial instincts — your willingness to invest rather than spend sets you apart':'a tendency to prioritise short-term comfort over long-term wealth'}. Your biggest missed opportunity was in compound growth — €200 invested monthly from age 22 becomes over €500,000 by retirement at 7% annual return. The most important thing you can do this week: open a DEGIRO or Trading 212 account and set up a recurring monthly investment in a global index fund like VWRA — even €50/month changes your financial trajectory dramatically. You have what it takes, ${state.playerName} — the only question is whether you'll act on it.`;
+  document.getElementById('final-ai-text').textContent=aiText||`${state.playerName}, you showed ${score>=0.5?'genuine financial instincts — your willingness to invest rather than spend sets you apart':'a tendency to prioritise short-term comfort over long-term wealth'}. Small amounts add up: €200 a month from age 22, growing at 7% a year, would pass €500,000 by 65, although real returns go up and down. The most useful thing you can do this week: write down everything you spend for seven days, then pick one amount to save automatically each month. You have what it takes, ${state.playerName} — the only question is whether you'll act on it.`;
 }
 
+function track(name){if(window.va)window.va('event',{name});}
+function challengeUrl(){return 'https://www.playai.live/games/life-simulator.html?'+new URLSearchParams({beat:Math.round(state.wealth),by:state.playerName==='You'?'':state.playerName});}
 function shareResult(){
-  const text=`I played Life Simulator on PlayAI.live and ended up with ${fmt(state.wealth)} by age 35! ${state.smartMoves}/${state.totalDecisions} smart decisions 🌟 Can you beat me? 👉 playai.live/games/life-simulator.html`;
-  if(navigator.share) navigator.share({title:'Life Simulator',text,url:'https://playai.live/games/life-simulator.html'});
-  else navigator.clipboard.writeText(text).then(()=>alert('Copied! Share it anywhere.'));
+  track('Life Simulator shared');
+  const text=`I played Life Simulator on PlayAI.live and ended up with ${fmt(state.wealth)} by age 35! ${state.smartMoves}/${state.totalDecisions} smart decisions 🌟 Can you beat me?`;
+  if(navigator.share) navigator.share({title:'Life Simulator',text,url:challengeUrl()});
+  else navigator.clipboard.writeText(text+' '+challengeUrl()).then(()=>alert('Copied! Share it anywhere.'));
 }
 function copyResult(){
   navigator.clipboard.writeText(`My Life Simulator result: ${fmt(state.wealth)} by age 35 | ${state.smartMoves}/${state.totalDecisions} smart decisions | playai.live`).then(()=>alert('Copied!'));
@@ -834,6 +849,18 @@ function restartGame(){
   document.getElementById('end-screen').style.display='none';
   document.getElementById('game-screen').style.display='block';
   renderScenario();
+}
+// A friend's shared link carries their score. It is shown as plain text only.
+const challenge=(()=>{
+  const q=new URLSearchParams(location.search);
+  const wealth=Number(q.get('beat'));
+  if(!Number.isFinite(wealth)||wealth<=0||wealth>1e9) return null;
+  return {wealth,name:(q.get('by')||'').trim().slice(0,20)||'Your friend'};
+})();
+if(challenge){
+  const note=document.getElementById('challenge-note');
+  note.textContent=`${challenge.name} reached ${fmt(challenge.wealth)} by 35. Can you beat that?`;
+  note.style.display='block';
 }
 window.startGame=startGame;window.nextScenario=nextScenario;window.unlockGame=unlockGame;window.restartGame=restartGame;window.shareResult=shareResult;window.copyResult=copyResult;
 </script>

@@ -53,8 +53,8 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
 </head>
 <body>
 <nav>
-  <a href="https://playai.live" class="nav-logo">Play<span>AI</span></a>
-  <a href="https://playai.live" class="nav-back">← PlayAI</a>
+  <a href="/" class="nav-logo">Play<span>AI</span></a>
+  <a href="/" class="nav-back">← PlayAI</a>
 </nav>
 <div id="gw">
   <div id="hud">
@@ -79,7 +79,7 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
 </div>
 
 <script>
-const FREE_LEVELS=2, PAYWALL_URL='https://playai.live/#pricing';
+const FREE_LEVELS=2, PAYWALL_URL='/#pricing';
 
 // ============================================
 // LEVEL THEMES — completely different worlds
@@ -839,6 +839,15 @@ let G={
   sawA:{},
 };
 let selectedLvl=0;
+const SAVE_KEY='playai_coin_dash';
+function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({best:G.best,unlocked:LEVELS.map(l=>!!l.unlocked)}));}catch(e){}}
+function loadProgress(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(!s)return;
+    G.best=LEVELS.map((l,i)=>Number(s.best?.[i])||0);
+    LEVELS.forEach((l,i)=>{if(s.unlocked?.[i])l.unlocked=true;});
+  }catch(e){}
+}
 
 function initStars(){
   G.stars=[];
@@ -963,14 +972,14 @@ function die(){
   G.dead=true;G.running=false;G.shake=10;
   spawnP(G.px+15,G.py+15,'#ef4444',25);
   if(G.score>G.best[G.lvl])G.best[G.lvl]=G.score;
-  render();setTimeout(()=>showDead(false),700);
+  saveProgress();render();setTimeout(()=>showDead(false),700);
 }
 
 function lvlComplete(){
   G.dead=true;G.running=false;
   if(G.score>G.best[G.lvl])G.best[G.lvl]=G.score;
   if(G.lvl+1<LEVELS.length)LEVELS[G.lvl+1].unlocked=true;
-  buildLvls();showDead(true);
+  saveProgress();buildLvls();showDead(true);
 }
 
 // ============================================
@@ -1040,7 +1049,7 @@ function buildLvls(){
   const wrap=document.getElementById('lvls');wrap.innerHTML='';
   LEVELS.forEach((lv,i)=>{
     const btn=document.createElement('button');
-    btn.className='lb'+(i===0?' act':'')+(lv.unlocked&&!lv.premium?'':' lk');
+    btn.className='lb'+(i===selectedLvl?' act':'')+(lv.unlocked&&!lv.premium?'':' lk');
     btn.innerHTML=`${lv.premium?'🔒':''}${lv.emoji}<br><span style="font-size:10px">${lv.name}</span>${lv.premium?'<br><span style="font-size:9px;color:#fbbf24">PRO</span>':''}`;
     if(lv.unlocked&&!lv.premium){btn.onclick=()=>{document.querySelectorAll('.lb').forEach(b=>b.classList.remove('act'));btn.classList.add('act');selectedLvl=i;};}
     else if(lv.premium){btn.onclick=()=>showPW(lv.name);}
@@ -1099,7 +1108,7 @@ canvas.addEventListener('mousedown',()=>jumpPress());
 // ============================================
 // INIT
 // ============================================
-buildLvls();resize();
+loadProgress();buildLvls();resize();
 ctx.fillStyle='#080010';ctx.fillRect(0,0,W,H);
 for(let i=0;i<80;i++){ctx.globalAlpha=Math.random()*0.5+0.1;ctx.fillStyle='#c4b5fd';ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H*0.8,Math.random()*1.5+0.3,0,Math.PI*2);ctx.fill();}
 ctx.globalAlpha=1;

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Challenge — 3 Money & Career Questions a Day | PlayAI</title>
+<meta name="description" content="Three quick questions about money, careers and life every day. Build a streak, learn something real and challenge your friends. Free, no sign-up.">
+<link rel="canonical" href="https://www.playai.live/daily.html">
+<meta property="og:title" content="PlayAI Daily Challenge — can you get 3 out of 3?">
+<meta property="og:description" content="Three quick questions about money, careers and life. New ones every day.">
+<meta property="og:url" content="https://www.playai.live/daily.html">
+<meta property="og:image" content="https://www.playai.live/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#7c3aed;--purple-light:#a78bfa;--purple-dark:#4c1d95;--ink:#0f0a1e;--muted:rgba(255,255,255,0.62);--line:rgba(255,255,255,0.13);--good:#34d399;--bad:#f87171;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:#fff;min-height:100vh;}
+nav{height:60px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;}
+nav .logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--purple-light);}
+nav .logo span{color:#fff;}
+main{max-width:560px;margin:0 auto;padding:32px 20px 56px;}
+h1{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-0.5px;line-height:1.1;}
+.sub{color:var(--muted);font-size:15px;line-height:1.6;margin-top:8px;}
+.status{display:flex;justify-content:space-between;align-items:center;margin:26px 0 14px;font-size:14px;color:var(--muted);}
+.dots{display:flex;gap:8px;}
+.dot{width:28px;height:8px;border-radius:4px;background:var(--line);}
+.dot.now{background:var(--purple-light);}.dot.good{background:var(--good);}.dot.bad{background:var(--bad);}
+.topic{font-size:14px;color:var(--purple-light);font-weight:600;margin-bottom:8px;}
+.question{font-size:21px;font-weight:500;line-height:1.4;margin-bottom:18px;}
+.option{display:block;width:100%;text-align:left;font:inherit;font-size:16px;line-height:1.45;color:#fff;background:rgba(255,255,255,0.05);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;}
+.option:hover:not(:disabled){border-color:var(--purple-light);}
+.option:disabled{cursor:default;color:var(--muted);}
+.option.good{border-color:var(--good);background:rgba(52,211,153,0.13);color:#fff;}
+.option.bad{border-color:var(--bad);background:rgba(248,113,113,0.12);color:#fff;}
+.why{margin:16px 0;font-size:15px;line-height:1.65;color:rgba(255,255,255,0.85);}
+.why strong{display:block;margin-bottom:4px;}
+.btn{display:block;width:100%;text-align:center;font:inherit;font-size:16px;font-weight:600;color:#fff;background:var(--purple);border:none;border-radius:12px;padding:15px;cursor:pointer;text-decoration:none;margin-top:10px;}
+.btn:hover{background:#6d28d9;}
+.btn.quiet{background:none;border:1.5px solid var(--line);font-weight:500;}
+.btn.quiet:hover{border-color:var(--purple-light);}
+:focus-visible{outline:3px solid var(--purple-light);outline-offset:2px;}
+.score{font-family:'Syne',sans-serif;font-size:60px;font-weight:800;line-height:1;margin:26px 0 8px;}
+.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:24px 0 14px;}
+.facts div{padding:16px 0;font-size:14px;color:var(--muted);}
+.facts b{display:block;font-size:24px;color:#fff;font-weight:600;}
+.note{font-size:14px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.6;}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<nav><a href="/" class="logo">Play<span>AI</span></a><a href="/#games">All games</a></nav>
+<main>
+  <h1>Daily Challenge</h1>
+  <p class="sub">Three questions about money, work and life. New ones every day.</p>
+  <div id="app" aria-live="polite"></div>
+  <noscript><p class="note">The Daily Challenge needs JavaScript.</p></noscript>
+</main>
+<script>
+// [topic, question, correct answer, wrong, wrong, explanation]
+const QUESTIONS = [
+  ['Money','You put €100 in savings at 5% a year and leave it alone. What do you have after two years?','€110.25','€110.00','€105.00','In year two you earn interest on €105, not €100. That extra 25 cents is compound interest, and it grows every year.'],
+  ['Career','An interviewer asks, "What is your biggest weakness?" What works best?','A real weakness and what you are doing about it','"I work too hard"','"I don\'t have one"','Interviewers want to see that you know yourself. A real example with a fix is more believable than a disguised boast.'],
+  ['Life','A friend asks to borrow money you need for rent next week. What is the safest answer?','Say no kindly and offer another kind of help','Lend it and hope','Ignore the message','Lending money you need puts your rent and the friendship at risk. A clear, kind no is easier to repair than a missed rent payment.'],
+  ['Money','What does an emergency fund do?','Covers surprise costs without borrowing','Earns the highest return','Pays for holidays','It is there for a broken phone, a lost job or a car repair, so you don\'t need expensive debt when life goes wrong.'],
+  ['Career','You get a job offer. When is the best time to negotiate pay?','After the offer, before you accept','In the first minute of the interview','After your first month','Once they have chosen you and before you sign, you have the most room to ask.'],
+  ['Money','A jacket is €80 with 25% off. What do you pay?','€60','€55','€65','A quarter of €80 is €20, and €80 minus €20 is €60.'],
+  ['Money','Which debt usually costs the most to carry?','Credit card debt','A home loan','An interest-free loan from family','Credit cards often charge around 20% a year or more, far above most home loans.'],
+  ['Life','What is the 24-hour rule for shopping?','Wait a day before buying something you didn\'t plan','Return everything within a day','Shop only at night','Many urges to buy fade overnight. If you still want it tomorrow, it is more likely to be worth it.'],
+  ['Career','What should a CV bullet point show?','What you did and the result','Every task you were given','Your hobbies','"Ran the school shop and raised sales by 15%" says more than "Responsible for the shop".'],
+  ['Money','Your pay goes up by 3% and prices go up by 5%. What happened to your buying power?','It fell','It rose','It stayed the same','If prices rise faster than your pay, each month\'s money buys less, even though the number is bigger.'],
+  ['Money','What is the difference between gross and net pay?','Net is what you get after tax and deductions','Gross is what reaches your account','They are the same','Budget with your net pay. Job adverts usually quote gross.'],
+  ['Life','You keep putting off a big task. What helps most people start?','Do a tiny first step now','Wait until you feel motivated','Plan it for a month','Starting is the hard part. Five minutes of work often leads to more.'],
+  ['Career','You have no work experience. What can go on your CV?','Volunteering, school projects and clubs','Nothing','Invented jobs','Employers look for proof of skills. Real projects and volunteering count, and invented jobs get found out.'],
+  ['Money','What does spreading your investments (diversifying) do?','Lowers the damage if one of them fails','Guarantees a profit','Removes all risk','Spreading money means one bad company can\'t sink everything. It lowers risk but never removes it.'],
+  ['Money','A stranger online promises to double your money in a week. What is it, almost certainly?','A scam','A great opportunity','A normal investment','Guaranteed, fast, high returns are the classic signs of a scam. Real investments can lose money.'],
+  ['Money','A €10 a month subscription you never use costs how much in a year?','€120','€100','€60','Twelve months at €10 is €120. Checking your subscriptions twice a year is easy money.'],
+  ['Career','What is networking, really?','Building helpful relationships over time','Asking strangers for jobs','Collecting as many contacts as you can','People recommend those they know and trust. Being useful and staying in touch works better than cold requests.'],
+  ['Life','Someone calls saying they are from your bank and asks for your PIN. What do you do?','Hang up and call the bank yourself','Give it, since it is the bank','Give only half of it','Banks don\'t ask for your PIN. Use the number on your card, not the one the caller gives you.'],
+  ['Money','In the 50/30/20 budget, what is the 20 for?','Savings and paying off debt','Eating out','Rent','The idea is about 50% for needs, 30% for wants and 20% for savings and debt. Adjust it to your life.'],
+  ['Career','How should you end most job interviews?','Ask a thoughtful question about the role','Ask only about holidays','Say you have no questions','A good question shows interest and helps you decide if you want the job.'],
+  ['Money','Two phones do the same job. One costs €300 and lasts 3 years, the other costs €150 and lasts 1 year. Which is cheaper per year?','The €300 phone','The €150 phone','They cost the same','€300 over 3 years is €100 a year. The cheaper phone costs €150 a year.'],
+  ['Money','What happens if you only pay the minimum on a credit card?','You pay much more in interest over time','The debt clears faster','Nothing, it is free','Minimum payments mostly cover interest, so the debt can last for years.'],
+  ['Life','You and a flatmate split bills. What avoids most arguments?','Agree in writing who pays what and when','Trust that it will work out','Pay whenever someone complains','A short shared list prevents misunderstandings before they turn personal.'],
+  ['Career','Your manager gives you tough feedback. What is the best first response?','Listen and ask for an example','Explain why they are wrong','Say nothing and leave','An example shows you exactly what to change, and it shows you take the job seriously.'],
+  ['Money','Why start saving early, even with small amounts?','Your money has longer to grow','Banks pay young people more','You can never lose money','Time does a lot of the work. Money saved at 20 has far more years to grow than money saved at 40.'],
+  ['Money','You owe two debts, one at 20% interest and one at 5%. Paying extra on which one saves you more?','The 20% debt','The 5% debt','It makes no difference','Every euro paid off the 20% debt saves four times as much interest as one off the 5% debt.'],
+  ['Career','What is a transferable skill?','One you can use in many different jobs','One that only works in one company','A certificate','Communication, planning and problem solving move with you, which matters when you change career.'],
+  ['Life','What is an opportunity cost?','What you give up by choosing something else','A hidden bank fee','The price of a course','An evening of gaming costs an evening of something else. Every choice has one, even free ones.'],
+  ['Money','What does a contactless payment make easier to forget?','How much you are spending','Your PIN','The shop\'s name','Paying without handing over cash can feel painless. Checking your balance weekly brings the feeling back.'],
+  ['Career','How long should a CV be for a first job?','One page','Five pages','As long as possible','Recruiters skim. One clear page with your strongest points beats several pages of filler.'],
+  ['Money','You earn €1,500 a month and save 10%. How long does it take to save €900?','6 months','9 months','3 months','10% of €1,500 is €150, and €900 divided by €150 is 6 months.'],
+  ['Money','What is a credit score or credit history used for?','Showing lenders how you have handled borrowing','Measuring how rich you are','Setting your salary','Paying on time builds trust with lenders. How it is measured differs by country.'],
+  ['Life','Which password is the strongest?','A long phrase of random words','Your birthday','password123','Length and randomness matter most. Use a different one for each account and turn on two-step login.'],
+  ['Career','You don\'t know the answer in an interview. What is best?','Say so and explain how you would find out','Make something up','Change the subject','Honesty with a plan shows how you think. Bluffing usually shows.'],
+  ['Money','What is a tax return for?','Working out if you paid the right amount of tax','Getting a free gift from the state','Closing your bank account','If you paid too much you may get money back, and if you paid too little you owe the rest.'],
+  ['Money','Which of these is a want and not a need?','A second streaming service','Rent','Basic food','Wants aren\'t bad. Knowing which is which makes it easier to cut back when money is tight.'],
+  ['Career','Before negotiating pay, what is the most useful thing to know?','What similar jobs pay','What your friend thinks','The company\'s logo colours','A figure backed by market pay is much harder to dismiss than a number you like.'],
+  ['Life','You made a mistake at work. What is usually best?','Tell your manager early, with a plan to fix it','Hide it','Blame a colleague','Problems are cheapest when they are small. Owning up early also builds trust.'],
+  ['Money','A shop offers "buy now, pay later". What is it?','A form of borrowing','A discount','Free money','You still owe the full price, and missed payments can bring fees. Several small ones add up quickly.'],
+  ['Money','What usually comes with the chance of a higher return?','Higher risk','Lower risk','A guarantee','If someone offers high returns with no risk, that is a warning sign.'],
+  ['Career','You are choosing between two jobs with the same pay. What often matters most early on?','What you will learn','The size of the desk','The number of meetings','Skills you build early raise what you can earn later.'],
+  ['Life','What makes a goal easier to reach?','Making it specific, with a date','Keeping it vague','Setting ten at once','"Save €50 a month until June" tells you what to do next. "Save more" doesn\'t.']
+];
+const EPOCH = Date.UTC(2026, 11, 21);
+const KEY = 'playai_daily';
+const now = new Date();
+const today = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - EPOCH) / 86400000);
+const app = document.getElementById('app');
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+}
+function save(data) {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* private mode: play without saving */ }
+}
+
+let store = load();
+if (store.day !== today) store = { streak: store.streak || 0, best: store.best || 0, last: store.last, day: today, results: [] };
+const results = store.results;
+
+const mod = (n, m) => ((n % m) + m) % m;
+const picks = [0, 1, 2].map(i => QUESTIONS[mod(today * 3 + i, QUESTIONS.length)]);
+
+// Same option order for everyone on the same day.
+function optionsFor(i) {
+  const q = picks[i];
+  const orders = [[2, 3, 4], [3, 2, 4], [3, 4, 2], [4, 2, 3], [2, 4, 3], [4, 3, 2]];
+  return orders[mod(today * 7 + i * 5, orders.length)].map(k => ({ text: q[k], right: k === 2 }));
+}
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function statusRow(current) {
+  const row = el('div', 'status');
+  row.append(el('span', '', `Question ${current + 1} of 3`));
+  const dots = el('div', 'dots');
+  for (let i = 0; i < 3; i++) dots.append(el('span', 'dot ' + (i < results.length ? (results[i] ? 'good' : 'bad') : i === current ? 'now' : '')));
+  row.append(dots);
+  return row;
+}
+
+function showQuestion(i) {
+  const [topic, question, , , , why] = picks[i];
+  app.replaceChildren(statusRow(i), el('div', 'topic', topic), el('div', 'question', question));
+  const buttons = optionsFor(i).map(option => {
+    const button = el('button', 'option', option.text);
+    button.onclick = () => {
+      results.push(option.right);
+      if (results.length === 3) finish();
+      save(store);
+      buttons.forEach(b => { b.node.disabled = true; if (b.right) b.node.classList.add('good'); });
+      if (!option.right) button.classList.add('bad');
+      const note = el('p', 'why');
+      note.append(el('strong', '', option.right ? 'Correct' : 'Not quite'), why);
+      const next = el('button', 'btn', i < 2 ? 'Next question' : 'See my result');
+      next.onclick = () => (i < 2 ? showQuestion(i + 1) : showResult());
+      app.append(note, next);
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: 'nearest' });
+    };
+    app.append(button);
+    return { node: button, right: option.right };
+  });
+}
+
+function track(name) { if (window.va) window.va('event', { name }); }
+
+function finish() {
+  track('Daily Challenge finished');
+  store.streak = store.last === today - 1 ? store.streak + 1 : 1;
+  store.last = today;
+  store.best = Math.max(store.best, store.streak);
+}
+
+function shareText() {
+  const right = results.filter(Boolean).length;
+  return `PlayAI Daily Challenge: ${right}/3 ${results.map(r => (r ? '🟩' : '🟥')).join('')}\nStreak: ${store.streak}\nhttps://www.playai.live/daily.html`;
+}
+
+function showResult() {
+  const right = results.filter(Boolean).length;
+  const facts = el('div', 'facts');
+  [[store.streak, store.streak === 1 ? 'day in a row' : 'days in a row'], [store.best, 'best streak']].forEach(([n, label]) => {
+    const cell = el('div');
+    cell.append(el('b', '', n), label);
+    facts.append(cell);
+  });
+  const share = el('button', 'btn', 'Challenge a friend');
+  share.onclick = async () => {
+    track('Daily Challenge shared');
+    try {
+      if (navigator.share) await navigator.share({ text: shareText() });
+      else { await navigator.clipboard.writeText(shareText()); share.textContent = 'Copied. Paste it anywhere.'; }
+    } catch { /* closed the share sheet */ }
+  };
+  const path = el('a', 'btn quiet', 'Take the Life Path quiz');
+  path.href = '/life-path.html';
+  const sim = el('a', 'btn quiet', 'Play Life Simulator');
+  sim.href = '/games/life-simulator.html';
+  app.replaceChildren(
+    el('div', 'score', `${right}/3`),
+    el('p', 'sub', right === 3 ? 'All three right. Nicely done.' : right === 0 ? 'Tough one today. You learned three new things.' : 'Good work. Tomorrow you can go for all three.'),
+    facts, share, path, sim,
+    el('p', 'note', 'New questions at midnight. Your streak is saved on this device.')
+  );
+}
+
+results.length >= 3 ? showResult() : showQuestion(results.length);
+</script>
+</body>
+</html>
