@@ -45,23 +45,23 @@ const planar = (buf, A, off, n, c, norm) => {
 export const U = {
   time: { value: 0 }, mir: { value: 1 }, env: { value: null }, refl: { value: null }, res: { value: new Vector2(1, 1) },
     lampT: { value: null }, lampO: { value: new Vector2() }, headP: { value: new Vector3() }, headD: { value: new Vector3(0, 0, -1) }, headK: { value: 0 }, copP: { value: new Vector3(0, -99, 0) }, copC: { value: new Color(0, 0, 0) },
-  fogC: { value: new Color(.018, .016, .040) }, fogD: { value: .0105 }, flick: { value: 1 },
+  roomP: { value: new Vector4(0, 0, 0, 0) }, lampC: { value: new Color(1, .70, .42) }, fogC: { value: new Color(.018, .016, .040) }, fogD: { value: .0105 }, flick: { value: 1 },
 };
 export const NOISE = `float h1(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.y); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08; }`;
 const LIGHT = `
-uniform sampler2D env; uniform highp sampler2D lampT; uniform vec2 lampO; uniform vec3 headP, headD, copP, copC; uniform float headK; uniform float time; uniform vec3 fogC; uniform float fogD;
+uniform sampler2D env; uniform highp sampler2D lampT; uniform vec2 lampO; uniform vec3 headP, headD, copP, copC; uniform float headK; uniform vec4 roomP; uniform vec3 lampC; uniform float time; uniform vec3 fogC; uniform float fogD;
 ${NOISE}
 vec3 around(vec3 d, float lod){ vec3 e = textureLod(env, vec2(.5+atan(d.x,-d.z)/6.28318, .5+asin(clamp(d.y,-1.,1.))/3.14159), lod).rgb; return e*e*12.; }
 float ggx(vec3 N, vec3 V, vec3 L, float r){
   vec3 H = normalize(V+L); float a = r*r, nh = max(dot(N,H),0.), d = nh*nh*(a*a-1.)+1., k = (r+1.)*(r+1.)/8., nv = max(dot(N,V),.02), nl = max(dot(N,L),0.);
   return a*a/(d*d) / (4.*(nv*(1.-k)+k)*(nl*(1.-k)+k)) * nl;
 }
-vec3 lamp(vec3 P, int i){ ivec2 c = clamp(ivec2((P.xz-lampO)/4.), ivec2(0), textureSize(lampT,0)/ivec2(4,1)-1); return texelFetch(lampT, ivec2(c.x*4+i,c.y), 0).xyz; }
+vec3 lamp(vec3 P, int i){ if(roomP.w>.5) return roomP.xyz+vec3(i<2?-1.7:1.7, 3.1, i%2==0?1.3:-2.2); ivec2 c = clamp(ivec2((P.xz-lampO)/4.), ivec2(0), textureSize(lampT,0)/ivec2(4,1)-1); return texelFetch(lampT, ivec2(c.x*4+i,c.y), 0).xyz; }
 vec3 lights(vec3 P, vec3 N, vec3 V, float r, vec3 F0, out vec3 sp){            // the four nearest street lamps, the car's headlights and the collectors' beacon
   vec3 dif = vec3(0.); sp = vec3(0.);
-  for(int i=0;i<4;i++){ vec3 d = lamp(P,i)-P; float q = dot(d,d); vec3 l = d*inversesqrt(q); float e = 24.*max(l.y,0.)/(q+.3); vec3 c = vec3(1.,.70,.42)*e; dif += c*max(dot(N,l),0.); sp += c*ggx(N,V,l,max(r,.12)); }
+  for(int i=0;i<4;i++){ vec3 d = lamp(P,i)-P; float q = dot(d,d); vec3 l = d*inversesqrt(q); float e = 24.*max(l.y,0.)/(q+.3); vec3 c = lampC*e; dif += c*max(dot(N,l),0.); sp += c*ggx(N,V,l,max(r,.12)); }
   return dif;
 }
 vec3 beams(vec3 P, vec3 N){ vec3 v = P-headP; float d = length(v); v /= d; float k = smoothstep(.80,.985,dot(v,headD))*smoothstep(0.,3.,d); vec3 c = vec3(1.,.90,.72)*headK*k*26./(d*d*.35+14.)*(.35+.65*max(dot(N,-v),0.)); vec3 b = copP-P; d = length(b); c += copC*9./(d*d+5.)*(.4+.6*max(dot(N,b/d),0.)); return c; }
@@ -129,13 +129,13 @@ export function surface(m, o, lm, range = 12) {
 }
 export function sceneryParts(buf, lm, look, range = 12) {
   const [h, o] = open(buf);
-  return h.m.map(m => {
+  const list = h.m.map(m => {
     const g = new BufferGeometry(), p = planar(buf, Int16Array, o + m.p, m.v, 3), f = new Float32Array(m.v * 3); for (let i = 0; i < m.v; i++) for (let k = 0; k < 3; k++) f[i * 3 + k] = p.array[i * 4 + k] / h.s.k;
     const fix = (off, n) => { const a = planar(buf, Int16Array, off, n, 2), b = new Uint16Array(n * 2); for (let i = 0; i < b.length; i++) b[i] = a.array[i] + 32768; return new BufferAttribute(b, 2, true); };
     g.setAttribute('position', new BufferAttribute(f, 3)); g.setAttribute('normal', planar(buf, Int8Array, o + m.nr, m.v, 3, true)); g.setAttribute('uv', fix(o + m.a, m.v)); g.setAttribute('uvl', fix(o + m.b, m.v)); g.setAttribute('tint', planar(buf, Uint8Array, o + m.c, m.v, 3, true));
     g.setIndex(new BufferAttribute(m.big ? new Uint32Array(buf.slice(o + m.x, o + m.x + m.i * 4)) : new Uint16Array(buf.slice(o + m.x, o + m.x + m.i * 2)), 1)); g.computeBoundingSphere();
     return { name: m.n, geo: g, mat: surface(m, look[m.n] || {}, lm, range), wet: !!look[m.n]?.wet };
-  });
+  }); list.info = h.s; return list;
 }
 
 // ---------------------------------------------------------------- everything that moves
@@ -198,7 +198,7 @@ export function resize() {
 const blit = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); };
 export const wetMeshes = new Set(), dryOnly = new Set();
 export function draw() {
-  if (wetMeshes.size && !Q.wet) U.refl.value = null; else if (wetMeshes.size) {
+  if (wetMeshes.size && (!Q.wet || U.roomP.value.w)) U.refl.value = null; else if (wetMeshes.size) {
     root.scale.y = -1; U.mir.value = -1; U.refl.value = null; const off = [...wetMeshes, ...dryOnly].filter(m => m.visible); off.forEach(m => m.visible = false);
     renderer.setRenderTarget(mirror); renderer.render(scene, camera); off.forEach(m => m.visible = true); root.scale.y = 1; U.mir.value = 1; U.refl.value = mirror.texture;
   }

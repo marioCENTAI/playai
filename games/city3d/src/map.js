@@ -69,3 +69,11 @@ export function route(from, to) {
   const e = [t.n0, t.n1].sort((a, b) => D[a] + Math.hypot(nodes[a].x - to.x, nodes[a].z - to.z) - D[b] - Math.hypot(nodes[b].x - to.x, nodes[b].z - to.z))[0], L = []; for (let n = e; n !== undefined; n = P[n]) L.unshift(nodes[n]);
   if (L.length > 0 && Math.hypot(L[0].x - from.x, L[0].z - from.z) < 9) L.shift(); return L;
 }
+
+// every shop front you can walk into: which side of the street model, how far along, which shop
+const FRONT = [[[-1, -3.25, 'cafe'], [-1, -9.75, 'books'], [-1, -18, 'bank'], [-1, -26.25, 'market'], [-1, -32.75, 'phones'], [-1, -42, 'arcade'], [1, -2.75, 'bakery'], [1, -8.25, 'clothes'], [1, -39, 'books']],
+  [[-1, -5.5, 'clothes'], [-1, -20.75, 'bakery'], [-1, -27, 'phones'], [-1, -33, 'books'], [1, -3.25, 'market'], [1, -9.75, 'cafe'], [1, -18.5, 'arcade'], [1, -27.5, 'bakery'], [1, -34.5, 'clothes'], [1, -43, 'bank']],
+  [[-1, -10.5, 'clothes'], [-1, -19, 'market'], [-1, -27.25, 'cafe'], [-1, -33.75, 'books'], [-1, -42.5, 'arcade'], [1, -6, 'bank'], [1, -15, 'bakery'], [1, -39, 'books'], [1, -45, 'market']]];
+export const doors = pieces.flatMap(p => FRONT[p.kind].filter(f => f[0] !== p.open).map(([s, z, kind]) => { const a = toWorld(p, s * 9.15, z), b = toWorld(p, s * 6, z); return { ...a, kind, h: Math.atan2(-(b.x - a.x), -(b.z - a.z)) }; }));
+// a free place on the pavement, as close as possible to the one asked for
+export const free = (s, a, side, half, w = .5) => { for (let i = 0; i < 40; i++) { const t = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .8, p = at(s, t, side), hx = s.ax === 'x' ? half : w, hz = s.ax === 'x' ? w : half; if (t < s.a0 + HN + half || t > s.a1 - HN - half) continue; if (!things.some(b => p.x + hx > b[0] && p.x - hx < b[1] && p.z + hz > b[2] && p.z - hz < b[3]) && !doors.some(d => Math.hypot(d.x - p.x, d.z - p.z) < half + .8)) return { ...p, a: t }; } return { ...at(s, a, side), a }; };

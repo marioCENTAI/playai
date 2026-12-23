@@ -15,6 +15,7 @@ export const sound = {
   duck(v) { if (c && on) mus.gain.setTargetAtTime(v ? .12 : .34, c.currentTime, .15); },
   coin(k) { const n = 79 + [0, 2, 4, 7, 9, 12, 14, 16][Math.min(k, 7)]; tone(n, .09, 'square', .10); tone(n + 5, .22, 'triangle', .22, .055); },
   jump() { sweep(260, 620, .20, 'triangle', .28); hiss(.12, 1800, .07); }, hover() { hiss(.32, 900, .22); sweep(180, 330, .3, 'sawtooth', .05); }, slide() { hiss(.45, 1300, .24, 400); }, land() { sweep(130, 60, .12, 'sine', .5); }, lane() { hiss(.10, 2400, .09); },
+  yip(v = 1) { sweep(620, 980, .07, 'triangle', .30 * v); setTimeout(() => sweep(560, 900, .08, 'triangle', .26 * v), 130); },
   step(k) { sweep(k ? 150 : 170, 80, .05, 'sine', .11); hiss(.035, 3800, .035); },
   bump(k) { sweep(150, 45, .22, 'sine', .3 + k * .5); hiss(.16 + k * .2, 900, .2 + k * .5, 220); }, beep(hi) { tone(hi ? 84 : 72, hi ? .5 : .16, 'square', .12); }, bad() { [64, 60, 55].forEach((n, i) => tone(n, .3, 'sawtooth', .10, i * .14)); }, cash() { [76, 81, 88].forEach((n, i) => tone(n, .28, 'triangle', .26, i * .07)); hiss(.18, 6000, .12); },
   // engine, tyres and siren run all the time and are turned up and down

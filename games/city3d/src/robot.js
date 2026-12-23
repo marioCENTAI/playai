@@ -1,16 +1,16 @@
-import { Group, Mesh, ShaderMaterial, Color } from 'three';
+import { Group, Mesh } from 'three';
 import { dynamic, clamp, lerp } from './engine.js';
 const S = Math.sin, C = Math.cos;
 // the PlayAI robot: ten solid parts, moved by code
 export function makeRobot(G) {
-  const mat = dynamic(), face = dynamic({ refk: '.55' }); face.defines.FACE = 1; face.defines.FACEV = '0.';
+  const mat = dynamic(), face = dynamic({ refk: '.55' }), wear = dynamic({ two: 1 }); face.defines.FACE = 1; face.defines.FACEV = '0.';
   face.uniforms.blink = { value: 0 }; face.uniforms.mouth = { value: 1 }; face.uniforms.look = { value: 0 };
   face.fragmentShader = face.fragmentShader.replace('uniform vec3 mood;', 'uniform vec3 mood; uniform float blink, mouth, look;').replace('float bl = FACEV;', '').replace('vec3 teal = vec3(.20,.92,.80);', `
     vec3 teal = vec3(.10,.90,.74); q.x -= look*.12; vec2 e = vec2(abs(q.x)-.40, q.y-.12); float open = mix(1.,.10,blink); if(mouth<-.5){ vec2 k = abs(vec2(e.x+e.y,e.x-e.y))*.707; em += teal*4.*(smoothstep(.045,.02,min(k.x,k.y))*smoothstep(.20,.17,length(e))); }
     else { float eye = smoothstep(1.06,.94,length(e/vec2(.155,.215*open))); float hi = smoothstep(1.15,.85,length((vec2(q.x-sign(q.x)*.40-.05,e.y-.09))/vec2(.055,.055)))*step(blink,.5); em += teal*eye*3.2+vec3(1.)*hi*3.; }
     vec2 mq = vec2(q.x,q.y+.24); float mo = mouth>0. ? step(mq.y,.02+mq.x*mq.x*.25)*smoothstep(1.06,.94,length(vec2(mq.x/.20,(mq.y-.02)/(.10+.13*mouth)))) : smoothstep(.035,.015,abs(length(mq+vec2(0.,.16))-.16))*step(-.09,mq.y); em += teal*mo*3.; em = mix(em, vec3(1.,.22,.35)*2.2, (mouth>0.?1.:0.)*smoothstep(1.1,.9,length((mq+vec2(0.,.17*mouth+.02))/vec2(.10,.055)))*mo);
     em += vec3(1.,.16,.30)*.55*smoothstep(1.08,.92,length(vec2(abs(q.x)-.70,q.y+.17)/vec2(.17,.105)));`);
-  const m = n => new Mesh(G[n], n === 'face' ? face : mat), at = (p, x, y, z, ...k) => { const g = new Group(); g.position.set(x, y, z); g.add(...k); p.add(g); return g; };
+  const parts = {}, m = n => { const o = new Mesh(G[n], n === 'face' ? face : mat); (parts[n] ||= []).push(o); return o; }, at = (p, x, y, z, ...k) => { const g = new Group(); g.position.set(x, y, z); g.add(...k); p.add(g); return g; };
   const R = new Group(), spin = new Group(), hip = new Group(); R.add(spin); spin.position.y = .7; spin.add(hip); hip.position.y = -.17;      // spin turns round the middle of the body
   const chest = at(hip, 0, 0, 0, m('torso')), head = at(chest, 0, .50, 0, m('head'), m('face'));
   const arm = s => { const u = at(chest, s * .235, .37, 0, m('uarm')), f = at(u, 0, -.17, 0, m('farm')); return [u, f]; }, leg = s => { const u = at(hip, s * .105, .02, 0, m('thigh')), f = at(u, 0, -.2, 0, m('shin')); return [u, f]; };
@@ -18,7 +18,18 @@ export function makeRobot(G) {
   const P = { run: 0, air: 0, slide: 0, hover: 0, wave: 0, cheer: 0, fall: 0, idle: 1 }, A = {}; let blinkT = 2, phase = 0, lean = 0;
   const mix = (k, v, d, sp = 14) => P[k] = lerp(P[k], v, 1 - Math.exp(-sp * d));
   return {
-    R, spin, mats: [mat, face], hot: [chest, head],
+    R, spin, mats: [mat, face, wear], hot: [chest, head],
+    // a new colour, and things to wear on the head or the body
+    suit(set) { for (const n in parts) if (set[n]) for (const o of parts[n]) o.geometry = set[n]; },
+    dress(list) { for (const g of [head, chest]) for (const c of [...g.children]) if (c.userData.worn) g.remove(c); for (const n of list) { const w = new Mesh(G[n], wear); w.userData.worn = true; (['a_tie', 'a_scarf', 'a_pack', 'a_lei', 'a_apron'].includes(n) ? chest : head).add(w); if (n === 'a_cap') { w.rotation.x = .16; w.position.y = .025; } } },
+    // on the bike: hands on the bar and feet on the pedals. All lengths in metres, forward and down from the joint
+    ride(turn, a, moving, stand) {
+      const bend = (u, f, L1, L2, F, D, s) => { const q = Math.min(Math.hypot(F, D), L1 + L2 - .002), b = Math.atan2(F, D), x = Math.acos(clamp((L1 * L1 + q * q - L2 * L2) / (2 * L1 * q), -1, 1)), k = Math.acos(clamp((L1 * L1 + L2 * L2 - q * q) / (2 * L1 * L2), -1, 1)); u.rotation.set(b + x * s, 0, 0); f.rotation.set(-(Math.PI - k) * s, 0, 0); };
+      const up = stand * .06; hip.position.y = up; hip.rotation.set(-.30 - stand * .12, 0, S(a) * .035 * moving); chest.rotation.set(0, 0, 0); head.rotation.set(.26 + stand * .1, -turn * .35, 0);
+      for (const [u, f, p] of [[tL, sL, a], [tR, sR, a + Math.PI]]) bend(u, f, .2, .235, .145 + C(p) * .114 + .02, .435 + up + S(p) * .114 - .01, 1);
+      for (const [u, f, q] of [[aL, fL, -1], [aR, fR, 1]]) { bend(u, f, .17, .205, .30 + q * turn * .06, .30, -1); u.rotation.x += .30; u.rotation.z = q * -.03; }
+    },
+    hold(k) { if (k > 0) for (const [u, f] of [[aL, fL], [aR, fR]]) { u.rotation.set(.75 * k, 0, 0); f.rotation.set(.85 * k, 0, 0); } },
     footfall: 0,
     // s: { mode, speed, vy, dx } ; d: seconds
     update(s, d, t) {
