@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Life Simulator — AI Financial Adventure | PlayAI</title>
-<meta name="description" content="Live a dramatic financial life from age 18. Real dilemmas, plot twists, AI coaching. How rich will you be?">
+<title>Life Simulator — Free Money Decisions Game | PlayAI</title>
+<meta name="description" content="Live a dramatic financial life from age 18. Real dilemmas, plot twists and feedback on every choice. How rich will you be?">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -118,7 +118,7 @@ nav{padding:0 5vw;height:56px;display:flex;align-items:center;justify-content:sp
 .wealth-delta.neu{color:rgba(255,255,255,0.25);}
 .ai-panel{padding:14px 18px;background:rgba(37,99,235,0.08);border-bottom:1px solid rgba(37,99,235,0.15);}
 .ai-panel-hdr{font-size:11px;font-weight:600;color:#93c5fd;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
-.ai-panel-hdr::before{content:'🤖';}
+.ai-panel-hdr::before{content:'💡';}
 #ai-feedback-text{font-size:14px;color:rgba(255,255,255,0.8);line-height:1.8;font-weight:300;}
 .ai-typing{color:rgba(255,255,255,0.25);font-style:italic;font-size:13px;}
 .continue-btn{display:block;width:100%;padding:13px;background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff;border:none;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
@@ -153,7 +153,7 @@ nav{padding:0 5vw;height:56px;display:flex;align-items:center;justify-content:sp
 .t-result.bad{color:#fca5a5;}
 .final-ai{background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.18);border-radius:var(--radius-lg);padding:18px;margin:14px 0;}
 .final-ai-hdr{font-size:12px;font-weight:600;color:#93c5fd;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
-.final-ai-hdr::before{content:'🤖';}
+.final-ai-hdr::before{content:'💡';}
 #final-ai-text{font-size:14px;color:rgba(255,255,255,0.8);line-height:1.8;font-weight:300;}
 .share-row{display:flex;gap:8px;margin:12px 0;}
 .share-btn{flex:1;padding:10px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.6);}
@@ -197,13 +197,13 @@ footer a{color:var(--purple-light);text-decoration:none;}
   <div class="game-logo">🌟</div>
   <h1>Life <em>Simulator</em></h1>
   <p class="tagline">You're 18. You have €500 and your whole life ahead.<br>Every decision you make will define your future.<br>How rich — or broke — will you be by 35?</p>
-  <div class="ai-badge">🤖 Powered by Claude AI — real coaching on every choice</div>
+  <div class="ai-badge">💡 Clear feedback on every choice</div>
   <div class="features-row">
     <span class="feat">⏱️ Time pressure</span>
     <span class="feat">⚡ Plot twists</span>
     <span class="feat">📊 Wealth tracker</span>
     <span class="feat">🏆 Personal bests</span>
-    <span class="feat">🤖 AI coaching</span>
+    <span class="feat">💡 Instant feedback</span>
   </div>
   <p id="challenge-note" style="display:none;margin:0 0 16px;font-size:16px;font-weight:600;color:#fbbf24;"></p>
   <input id="name-input" type="text" placeholder="What's your name?" maxlength="20"/>
@@ -264,7 +264,7 @@ footer a{color:var(--purple-light);text-decoration:none;}
       <div class="wealth-delta" id="wealth-delta"></div>
     </div>
     <div class="ai-panel">
-      <div class="ai-panel-hdr">AI Coach</div>
+      <div class="ai-panel-hdr">Coach</div>
       <div id="ai-feedback-text"><span class="ai-typing">Analysing your decision...</span></div>
     </div>
     <button class="continue-btn" onclick="nextScenario()">Continue my story →</button>
@@ -303,7 +303,7 @@ footer a{color:var(--purple-light);text-decoration:none;}
     <div class="paywall-features">
       <div class="paywall-feature">12 more dramatic life decisions (ages 35–65)</div>
       <div class="paywall-feature">Real estate crash · Startup failure · Divorce · Inheritance</div>
-      <div class="paywall-feature">AI coaching on every single choice</div>
+      <div class="paywall-feature">Feedback on every single choice</div>
       <div class="paywall-feature">Retirement wealth calculation</div>
       <div class="paywall-feature">Unlimited replays</div>
     </div>
@@ -563,16 +563,16 @@ let state={playerName:'',wealth:0,income:0,smartMoves:0,totalDecisions:0,current
 // UTILS
 // ============================================
 function fmt(n){
-  n=Math.max(0,n);
-  if(n>=1000000) return '€'+(n/1000000).toFixed(1)+'M';
-  if(n>=1000) return '€'+(n/1000).toFixed(0)+'K';
-  return '€'+Math.round(n).toLocaleString();
+  const sign=n<0?'-':'';
+  n=Math.abs(n);
+  if(n>=1000000) return sign+'€'+(n/1000000).toFixed(2)+'M';
+  return sign+'€'+Math.round(n).toLocaleString('en');
 }
 function flash(type){const el=document.createElement('div');el.className='screen-flash '+type;document.body.appendChild(el);setTimeout(()=>el.remove(),600);}
 function popMoney(amount,good){
   const el=document.createElement('div');
   el.className='money-pop';
-  el.textContent=(good?'+':'')+fmt(Math.abs(amount));
+  el.textContent=(good?'+':'-')+fmt(Math.abs(amount));
   el.style.color=good?'#6ee7b7':'#fca5a5';
   el.style.left=(window.innerWidth/2-30)+'px';
   el.style.top='180px';
