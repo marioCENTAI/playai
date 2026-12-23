@@ -59,6 +59,7 @@ export default async function handler(req, res) {
       'line_items[0][price_data][product_data][name]': 'PlayAI Pro',
       'subscription_data[metadata][app]': 'playai',
       'subscription_data[metadata][user_id]': user.id,
+      'custom_text[submit][message]': 'You must be 18 or over to buy PlayAI Pro.',
       success_url: `${page}?paid=1`,
       cancel_url: page
     });
