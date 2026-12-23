@@ -1,11 +1,17 @@
 import { Mesh, Group, InstancedMesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferGeometry, BufferAttribute, PlaneGeometry, CylinderGeometry, IcosahedronGeometry, ShaderMaterial, Matrix4, Vector3, Vector2, Color, Quaternion, AdditiveBlending, NormalBlending, CustomBlending, BackSide, DoubleSide, DynamicDrawUsage, Sphere } from 'three';
 import { $, TEST, clamp, lerp, phone, renderer, scene, root, camera, progress, tex, file, T, U, NOISE, sceneryParts, propGeometry, dynamic, film, resize, draw, Q, wetMeshes, dryOnly } from '../../../games/coin3d/src/engine.js';
-import { WORLDS, LOOKS, SIZE, TIPS } from '../../../games/coin3d/src/worlds.js';
+import { WORLDS as SITE_WORLDS, LOOKS, SIZE, TIPS } from '../../../games/coin3d/src/worlds.js';
 import { makeRobot } from '../../../games/coin3d/src/robot.js';
 import { sound } from '../../../games/coin3d/src/sound.js';
 import { portal } from './portal.js';
 import { UPGRADES, activeGoals } from './bank.js';
 
+// shorter levels than the site version, so that the next, faster one is never far away
+const WORLDS = SITE_WORLDS.slice(0, 2).map(w => ({ ...w, length: w.sea ? 620 : 540 }));
+// metres a second in each level; after the last one it keeps creeping up to the top speed
+const PACE = [13.5, 16.5, 19, 21.3, 23.4, 25.2, 26.7, 28], TOP = 31;
+const pace = n => (n < PACE.length ? PACE[n] : Math.min(TOP, PACE.at(-1) + (n - PACE.length + 1) * .6)) + (Wd.sea ? .8 : 0);
+const quick = () => Math.sqrt(Math.max(1, S.v / 13));            // jumps, slides and lane changes get snappier with speed
 const LX = 2.42, CH = 48, body = document.body, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'dodge_the_debt';
 const save = (() => { let s = {}; try { s = JSON.parse(portal.read(KEY)) || {}; } catch (e) { } return { best: s.best || [], open: s.open || [true], coins: s.coins || 0, own: s.own || {}, goals: s.goals || [] }; })();
@@ -91,7 +97,7 @@ let R0 = 1; const rnd = () => { R0 = (R0 * 16807) % 2147483647; return R0 / 2147
 const S = {};                                                   // the run
 function reset(seed) {
   R0 = seed || (Date.now() % 2147480000) + 1; for (const o of live) o.m.visible = false; live = []; coinList = [];
-  Object.assign(S, { mode: 'ready', d: 0, lane: 0, x: 0, y: 0, vy: 0, v: 0, slide: 0, fuel: 1, hold: false, hover: false, coins: 0, run: 0, chain: 0, chainT: 0, shield: (Wd.calm ? 1 : 0) + own('fund'), magnet: 0, magnetMax: 7 + 2 * own('interest'), base: 0, stage: 0, jumps: 0, slides: 0, powers: 0, longest: 0, revived: false, asked: false, opened: '', paid: [], check: 0, next: 46, last: null, busy: [0, 0, 0], free: 0, safe: 0, bump: 0, t: 0, end: 0, dx: 0, power: 260, hits: 0, why: null, near: 0, bonus: 0 });
+  Object.assign(S, { mode: 'ready', d: 0, lane: 0, x: 0, y: 0, vy: 0, v: 0, slide: 0, fuel: 1, hold: false, hover: false, coins: 0, run: 0, chain: 0, chainT: 0, shield: 1 + own('fund'), magnet: 0, magnetMax: 7 + 2 * own('interest'), base: 0, stage: 0, jumps: 0, slides: 0, powers: 0, longest: 0, revived: false, asked: false, opened: '', paid: [], check: 0, next: 46, last: null, busy: [0, 0, 0], free: 0, safe: 0, bump: 0, t: 0, end: 0, dx: 0, power: 260, hits: 0, why: null, near: 0, bonus: 0 });
   arch.position.set(0, 0, -Wd.length); arch.visible = true;
 }
 const lay = (name, lane, d, o = {}) => { const m = piece(name), [w, l, b, t, kind] = SIZE[name] || []; m.position.set(lane * LX, 0, -d); const e = { name, m, lane, d, w, l, b, t, kind, ...o }; if (name === 'jelly') m.position.y = 2.05; if (name === 'mine2') e.roll = 1; if (o.flip) m.rotation.y = Math.PI; live.push(e); return e; };
@@ -99,9 +105,9 @@ const coin = (lane, d, y = .82) => coinList.push({ x: lane * LX, y, z: -d, r: rn
 const row = (lane, d, n = 5, gap = 1.75) => { for (let i = 0; i < n; i++) coin(lane, d + i * gap); };
 const hop = (lane, d, v) => { const L = v * .66; for (let i = 0; i < 5; i++) { const u = i / 4 * 2 - 1; coin(lane, d + u * L * .62, .95 + 1.35 * (1 - u * u)); } };
 function section(d) {
-  const at = d % Wd.length, v = S.v, lanes = [-1, 0, 1], open = lanes.filter(l => S.busy[l + 1] < d); let k = rnd(); const hard = clamp((d - 40) / 420, 0, 1) * (Wd.calm ? .8 : 1);
+  const at = d % Wd.length, stage = Math.floor(d / Wd.length), v = pace(stage) / Math.sqrt(pace(stage) / 13), lanes = [-1, 0, 1], open = lanes.filter(l => S.busy[l + 1] < d); let k = rnd(); const hard = clamp(.15 + stage * .22 + at / Wd.length * .2, 0, 1);
   if (open.length < 3) k = Math.min(k, .55); S.free = clamp(S.free + Math.round(rnd() * 2 - 1), -1, 1); if (!open.includes(S.free)) S.free = pick(open); const f = S.free, others = open.filter(l => l !== f);
-  if (d > S.power && at < Wd.length - 80) { S.power += 230 + rnd() * 60; const e = lay(S.shield || rnd() < .45 ? 'magnet' : 'piggy', f, d, { power: true }); e.y0 = .55; for (const l of others) if (rnd() < .7) lay(pick(Wd.low), l, d); return; }
+  if (d > S.power && at < Wd.length - 80) { S.power += 240 + stage * 45 + rnd() * 60; const e = lay(S.shield || rnd() < .45 ? 'magnet' : 'piggy', f, d, { power: true }); e.y0 = .55; for (const l of others) if (rnd() < .7) lay(pick(Wd.low), l, d); return; }
   if (k < .22) { lay(pick(Wd.low), f, d); hop(f, d, v); for (const l of others) if (rnd() < .35 + hard * .5) lay(pick(rnd() < .5 ? Wd.low : Wd.block), l, d); }
   else if (k < .42) { lay(pick(Wd.high), f, d); row(f, d - 4, 5); for (const l of others) if (rnd() < .35 + hard * .5) lay(pick(rnd() < .5 ? Wd.high : Wd.block), l, d); }
   else if (k < .62) { row(f, d - 5, 7); for (const l of others) if (rnd() < .55 + hard * .45) lay(pick(Wd.block), l, d + (rnd() - .5) * 3); }
@@ -111,12 +117,18 @@ function section(d) {
   else { row(f, d - 5, 5); row(clamp(f + (f ? -f : 1), -1, 1), d + 6, 5); }
 }
 
+// from level 3: one more thing to jump or slide under, straight after the last one
+function second(d, n) {
+  const l = S.free, up = rnd() < .5; if (S.busy[l + 1] > d) return;
+  coinList = coinList.filter(c => Math.abs(c.x - l * LX) > .5 || Math.abs(-c.z - d) > 4); lay(pick(up ? Wd.low : Wd.high), l, d); if (up) hop(l, d, pace(n) / Math.sqrt(pace(n) / 13)); else row(l, d - 2, 3);
+}
+
 // ---------------------------------------------------------------- playing
 const JUMP = 8.7, GRAV = 24;
 function left() { move(-1); } function right() { move(1); }
 function move(k) { if (S.mode !== 'run') return; const l = clamp(S.lane + k, -1, 1); if (l === S.lane) { S.bump = k * .35; return; } S.from = S.lane; S.lane = l; sound.lane(); }
-function jump() { if (S.mode !== 'run') return; if (S.y <= .02) { S.vy = JUMP; S.y = .03; S.slide = 0; S.fuel = 1; S.jumps++; sound.jump(); puff(5); } else { S.queue = S.t; if (S.fuel > .1 && S.vy < 5) S.tap = .30; } }
-function duck() { if (S.mode !== 'run') return; if (S.y > .05) { S.vy = -17; S.dive = true; } else { S.slide = .72; S.slides++; sound.slide(); } }
+function jump() { if (S.mode !== 'run') return; if (S.y <= .02) { S.vy = JUMP * quick(); S.y = .03; S.slide = 0; S.fuel = 1; S.jumps++; sound.jump(); puff(5); } else { S.queue = S.t; if (S.fuel > .1 && S.vy < 5) S.tap = .30; } }
+function duck() { if (S.mode !== 'run') return; if (S.y > .05) { S.vy = -17; S.dive = true; } else { S.slide = .72 / quick(); S.slides++; sound.slide(); } }
 const puff = n => { for (let i = 0; i < n; i++) fx.spark(S.x + (Math.random() - .5) * .5, .06, -S.d + .1, (Math.random() - .5) * 2.4, 1 + Math.random() * 1.6, -S.v * .5 + Math.random() * 3, .07, .35, Wd.sea ? [.25, .22, .16] : [.20, .23, .34], { g: 7 }); };
 let toastT; const say = (t, ms = 2300) => { const e = $('say'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); };
 const seen = {}; const once = (k, t) => { if (!seen[k]) { seen[k] = 1; say(t, 3400); } };
@@ -127,27 +139,29 @@ function hit(o) {
   S.mode = 'crash'; portal.play(false); S.end = 0; S.why = o.kind; S.vy = 4.2; S.v = -3.4; shake = .7; hurt = 1; sound.crash(); sound.stop(); const n = Math.min(26, S.coins); for (let i = 0; i < n + 12; i++) fx.spark(S.x, S.y + .9, -S.d - .3, (Math.random() - .5) * 7, 2 + Math.random() * 5, Math.random() * 6 - 1, .16, 1.1, i < n ? [1.6, .95, .22] : [.6, .6, .7], { g: 11 });
 }
 const fling = o => { o.gone = 1; o.vx = (Math.random() - .5) * 5 || 2; o.vy = 6; };
+const label = () => { $('best').textContent = `Level ${S.stage + 1}` + (save.best[level] ? `, best ${save.best[level]}` : ''); };
 function levelUp() {                                              // through the gate: a bonus, a new level, and the run goes on
-  S.base += Wd.length; S.stage++; S.bonus += 200 * S.stage; S.coins += 10; sound.win(); portal.cheer(); say(`Level ${S.stage + 1}. A little faster now.`, 2600); for (let i = 0; i < 160; i++) fx.spark((Math.random() - .5) * 9, 4 + Math.random() * 3, -S.d - 4 - Math.random() * 12, (Math.random() - .5) * 3, Math.random() * 2, -4, .16, 2.4 + Math.random(), [[1.2, .3, .6], [.3, 1.1, 1], [1.2, .8, .2], [.7, .4, 1.4]][i % 4], { g: 2.6, sq: 1, drag: 1.2 });
+  S.base += Wd.length; S.stage++; S.bonus += 200 * S.stage; S.coins += 10; sound.win(); portal.cheer(); say(`Level ${S.stage + 1}. Faster!`, 2200); label(); for (let i = 0; i < 160; i++) fx.spark((Math.random() - .5) * 9, 4 + Math.random() * 3, -S.d - 4 - Math.random() * 12, (Math.random() - .5) * 3, Math.random() * 2, -4, .16, 2.4 + Math.random(), [[1.2, .3, .6], [.3, 1.1, 1], [1.2, .8, .2], [.7, .4, 1.4]][i % 4], { g: 2.6, sq: 1, drag: 1.2 });
   if (WORLDS[level + 1] && !save.open[level + 1]) { save.open[level + 1] = true; S.opened = WORLDS[level + 1].name; keep(); say(S.opened + ' is now open. Keep going!', 3400); }
 }
 const reached = { coins: () => S.coins, jumps: () => S.jumps, slides: () => S.slides, powers: () => S.powers, chain: () => S.longest, far: () => S.d, sea: () => Wd.sea ? S.d : 0, level: () => S.stage + 1, score: () => score() };
 function goals() { for (const g of activeGoals(save.goals)) if (reached[g.of]() >= g.n) { save.goals.push(g.id); save.coins += g.pay; S.paid.push(g); keep(); sound.power(); say(`Goal done: ${g.text}. +${g.pay} coins`, 3000); } }
 function step(d) {                                               // d is at most 1/30 s
-  S.t += d; if (S.mode === 'ready') return; const p = clamp((S.d - S.base) / Wd.length, 0, 1), want = lerp(Wd.v0, Wd.v1, Math.min(1, p * .6 + S.stage * .4)) + Math.min(8, S.stage * .7);
+  S.t += d; if (S.mode === 'ready') return; const p = clamp((S.d - S.base) / Wd.length, 0, 1), want = lerp(pace(S.stage), pace(S.stage + 1), p * .35), q = quick();
   if (S.mode === 'run') S.v = lerp(S.v, want, 1 - Math.exp(-2.4 * d)); else if (S.mode === 'crash') { S.v *= Math.exp(-2.6 * d); S.end += d; }
   const z0 = S.d; S.d += S.v * d;
   // sideways, up and down
-  const tx = S.lane * LX, was = S.x; S.x += clamp((tx - S.x) * (1 - Math.exp(-15 * d)), -13 * d, 13 * d) + S.bump * d * 6; S.bump *= Math.exp(-14 * d); S.dx = lerp(S.dx, clamp((S.x - was) / d / 9, -1, 1), .4);
-  S.tap = Math.max(0, (S.tap || 0) - d); const thrust = (S.hold && S.t > S.holdAt + .16 || S.tap > 0) && S.y > .1 && S.fuel > 0 && S.vy < 2.2 && S.mode === 'run'; if (thrust && !S.hover) sound.hover(); S.hover = thrust;
-  if (thrust) { S.fuel -= d * 1.05 / (1 + .25 * own('jet')); S.vy = lerp(S.vy, .35, 1 - Math.exp(-13 * d)); for (const s of [-1, 1]) if (Math.random() < .8) fx.spark(S.x + s * .09, S.y + .62, -S.d + .24, (Math.random() - .5) * .6, -3.2, -S.v * .72, .15, .22, Wd.sea ? [.4, .8, .9] : [.35, .8, 1.4], { g: 0 }); } else S.vy -= GRAV * d;
+  const tx = S.lane * LX, was = S.x; S.x += clamp((tx - S.x) * (1 - Math.exp(-15 * q * d)), -13 * q * d, 13 * q * d) + S.bump * d * 6; S.bump *= Math.exp(-14 * d); S.dx = lerp(S.dx, clamp((S.x - was) / d / 9, -1, 1), .4);
+  S.tap = Math.max(0, (S.tap || 0) - d); const thrust = (S.hold && S.t > S.holdAt + .16 || S.tap > 0) && S.y > .1 && S.fuel > 0 && S.vy < 2.2 * q && S.mode === 'run'; if (thrust && !S.hover) sound.hover(); S.hover = thrust;
+  if (thrust) { S.fuel -= d * 1.05 / (1 + .25 * own('jet')); S.vy = lerp(S.vy, .35, 1 - Math.exp(-13 * d)); for (const s of [-1, 1]) if (Math.random() < .8) fx.spark(S.x + s * .09, S.y + .62, -S.d + .24, (Math.random() - .5) * .6, -3.2, -S.v * .72, .15, .22, Wd.sea ? [.4, .8, .9] : [.35, .8, 1.4], { g: 0 }); } else S.vy -= GRAV * q * q * d;
   if (S.y > 0 || S.vy > 0) { S.y += S.vy * d; if (S.y <= 0) { S.y = 0; S.vy = 0; if (S.mode === 'run') { sound.land(); puff(6); if (S.dive) { S.slide = .6; sound.slide(); } else if (S.queue && S.t - S.queue < .13 && !S.hold) jump(); } S.dive = false; S.queue = 0; } } else S.vy = 0;
   if (S.slide > 0) { S.slide -= d; if (Math.random() < .6) puff(1); }
   S.safe = Math.max(0, S.safe - d); S.magnet = Math.max(0, S.magnet - d); $('mag').classList.toggle('on', S.magnet > 0); if (S.magnet) $('magb').style.width = S.magnet / S.magnetMax * 100 + '%';
   if (S.mode === 'run') {
     while (S.next < S.d + 150) {
       const at = S.next % Wd.length; if (at > Wd.length - 28 || S.next > Wd.length && at < 24) { S.next = Math.round(S.next / Wd.length) * Wd.length + 26; }       // leave the gate clear
-      section(S.next); S.next += Wd.gap * lerp(1.08, 1.0, p) + S.v * .1 + Math.max(0, S.v - 16) * .9 + rnd() * 4;
+      const n = Math.floor(S.next / Wd.length), gap = pace(n) * lerp(1.75, 1.08, Math.min(1, n / 7)); section(S.next);
+      if (n > 1 && at < Wd.length - 60 && rnd() < Math.min(.6, (n - 1) * .14)) second(S.next + gap * .52, n); S.next += gap + rnd() * 4;
     }
     if (S.d >= S.base + Wd.length) levelUp();
     if (++S.check % 20 === 0) goals();
@@ -183,7 +197,7 @@ function view(d) {
   const tall = camera.aspect < .8, wide = camera.aspect > 1.5, R = robot.R.position; U.time.value = S.t0 + S.t; shake *= Math.exp(-4.5 * d); hurt *= Math.exp(-1.6 * d);
   // behind the runner
   const dist = tall ? 5.9 : 5.3, high = tall ? 3.5 : 2.75; a0.set(S.x * .74, high + S.y * .42, -S.d + dist); b0.set(S.x * .80, (tall ? 1.05 : 1.12) + S.y * .30, -S.d - 6.5);
-  let fov = tall ? 70 : wide ? 56 : 62; fov += clamp((S.v - 11) * .9, 0, 7);
+  let fov = tall ? 70 : wide ? 56 : 62; fov += clamp((S.v - 12) * .8, 0, 13);
   // in front of the robot, for the start screen and the finish
   orbit += d; const front = S.mode === 'ready' ? 1 - intro : 0, f = front * front * (3 - 2 * front); facing = f;
   if (f > 0) {
@@ -191,7 +205,7 @@ function view(d) {
     const g = Math.min(1, f * 1.0), swing = Math.sin(g * Math.PI) * 3.4; a0.lerp(cp, g); a0.x += swing; b0.lerp(ct, g); fov = lerp(fov, tall ? 58 : 44, g);
   }
   const k = still ? 0 : shake; camera.position.copy(a0); camera.position.x += Math.sin(S.t * 61) * k * .22; camera.position.y += Math.sin(S.t * 47) * k * .22; camera.up.set(-S.dx * .035 * (1 - f), 1, 0); camera.lookAt(b0); if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
-  film.uniforms.rush.value = still ? 0 : clamp((S.v - 10) / 8, 0, 1) * (1 - f); film.uniforms.hurt.value = hurt * .8;
+  film.uniforms.rush.value = still ? 0 : clamp((S.v - 12) / 14, 0, 1) * (1 - f); film.uniforms.hurt.value = hurt * .8;
 }
 function place(d) {                                              // put everything where the run says it is
   const M = S.mode, mode = M === 'ready' ? (intro > .02 ? 'idle' : (S.t % 7 < 2.6 ? 'wave' : 'idle')) : M === 'crash' ? 'fall' : S.slide > 0 ? 'slide' : S.hover ? 'hover' : S.y > .06 ? 'jump' : 'run';
@@ -248,7 +262,7 @@ async function ready() {
   try { const a = await load(w); if (w !== WORLDS[level]) return; build(w, a); S.t0 = Math.random() * 40; reset(); intro = 0; S.lane = 0; resize(); body.classList.add('ready'); $('load').hidden = true; } catch (e) { console.error(e); $('loadt').textContent = 'The game did not finish loading. Check your connection and try again.'; $('reload').hidden = false; }
 }
 function go() {
-  if (!body.classList.contains('ready') || going) return; sound.start(); sound.click(); going = true; reset(); show('play'); hud(); fund(); $('best').textContent = save.best[level] ? 'Best ' + save.best[level] : ''; const t0 = performance.now(), w = Wd;
+  if (!body.classList.contains('ready') || going) return; sound.start(); sound.click(); going = true; reset(); show('play'); hud(); fund(); label(); const t0 = performance.now(), w = Wd;
   const f = () => { intro = clamp((performance.now() - t0) / 1250, 0, 1); if (intro < 1) return requestAnimationFrame(f); S.mode = 'run'; S.v = 6; going = false; portal.play(true); sound.play(w.song); if (!save.best[level]) once('how' + level, phone ? 'Swipe left or right to change lane.' : 'Use the arrow keys. Up jumps, down slides.'); }; f();
 }
 function finish() {
@@ -257,7 +271,7 @@ function finish() {
   const L = TIPS[S.why] || TIPS.debt; $('tip').textContent = L[tipN++ % L.length]; goalList($('goals2'), S.paid); wallet(); $('againb').focus({ preventScroll: true }); sound.duck(true);
 }
 let tipN = Math.floor(Math.random() * 4);
-async function retry() { if (busy) return; sound.click(); if (!S.asked) await ad('midgame'); sound.duck(false); reset(); portal.play(true); intro = 1; show('play'); S.mode = 'run'; S.v = 6; hud(); fund(); $('best').textContent = 'Best ' + (save.best[level] || 0); sound.play(Wd.song); }
+async function retry() { if (busy) return; sound.click(); if (!S.asked) await ad('midgame'); sound.duck(false); reset(); portal.play(true); intro = 1; show('play'); S.mode = 'run'; S.v = 6; hud(); fund(); label(); sound.play(Wd.song); }
 function home() { portal.play(false); sound.stop(); sound.duck(false); paused = false; body.classList.remove('paused'); reset(); intro = 0; show('menu'); menu(); }
 function pause(v) { if (S.mode !== 'run' && v) return; paused = v; body.classList.toggle('paused', v); portal.play(!v); sound.duck(v); if (!v) last = performance.now(); else $('resume').focus({ preventScroll: true }); }
 $('go').onclick = go; $('againb').onclick = retry; $('bankb').onclick = $('bank2').onclick = bank; $('bankx').onclick = () => { sound.click(); if (from === 'menu') menu(); else wallet(); show(from); }; $('menub').onclick = $('quit').onclick = home; $('pause').onclick = () => pause(true); $('resume').onclick = () => pause(false); $('reload').onclick = () => location.reload();
