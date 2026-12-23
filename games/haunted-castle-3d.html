@@ -3,10 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Haunted Castle in 3D (sample) — PlayAI</title>
-<meta name="description" content="The Haunted Castle escape game in 3D (sample).">
+<title>Haunted Castle in 3D — PlayAI</title>
+<meta name="description" content="Walk through a haunted castle in 3D, solve spooky puzzles and escape before time runs out. A free escape room game for ages 8 to 14.">
 <meta name="theme-color" content="#07060a">
+<link rel="canonical" href="https://www.playai.live/games/haunted-castle-3d.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.playai.live/games/haunted-castle-3d.html">
+<meta property="og:title" content="Haunted Castle in 3D">
+<meta property="og:description" content="Solve spooky puzzles and escape the castle before time runs out. Free to play.">
+<meta property="og:image" content="https://www.playai.live/games/castle3d/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -46,9 +52,9 @@ a{color:#e9c48b}
 .ready #go,#again,#retry,#fgo:not([hidden]){display:block}.ready #load{display:none}.playing #start{opacity:0;visibility:hidden}
 #load{width:230px;color:#cbbda6;font-size:14px}#load i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.16);margin-top:9px;overflow:hidden}#bar{display:block;height:100%;width:0;background:#f0bd72;transition:width .3s}
 .nogl #load{display:none}#nogl{display:none}.nogl #nogl{display:block}
-.back{margin-top:16px;font-size:14px}
-#end,#late,#fade{opacity:0;visibility:hidden;justify-content:center;background:rgba(10,6,3,.72)}.won #end,.late #late,.swap #fade{opacity:1;visibility:visible}#fade{background:#050408}#end{background:rgba(8,5,8,.36)}#fnews{color:#f0bd72}#fnews:empty{display:none}
-#rooms{display:none;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;justify-content:center}.ready #rooms{display:flex}#rooms button{min-height:42px;font-size:15px}#towerbtn{display:none}.pro #towerbtn{display:block}[hidden]{display:none!important}
+#share{margin-top:10px}.back{margin-top:16px;font-size:14px}
+#end,#late,#fade{opacity:0;visibility:hidden;justify-content:center;background:rgba(10,6,3,.72)}.won #end,.late #late,.swap #fade{opacity:1;visibility:visible}#fade{background:#050408}#end{background:rgba(8,5,8,.52)}#fnews{color:#f0bd72}#fnews:empty{display:none}
+#rooms{display:none;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;justify-content:center}.ready #rooms{display:flex}#rooms button{min-height:42px;font-size:15px}#towerbtn,#dungeonbtn{display:none}.pro #towerbtn,.allrooms #dungeonbtn{display:block}[hidden]{display:none!important}
 #credit{font-size:12px;line-height:1.4;color:#b5a78f;margin:14px 0 0}
 @media (orientation:landscape){#panel{left:auto;right:16px;bottom:auto;top:50%;width:min(370px,44vw);transform:translate(calc(100% + 40px),-50%)}.focus #panel{transform:translate(0,-50%)}}
 @media (max-height:480px){#panel{padding:10px 14px}#panel,.focus #panel{top:calc(50% + 22px)}.pad{margin-top:6px}#panel{max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px);overflow-y:auto}
@@ -62,12 +68,13 @@ a{color:#e9c48b}
 <div id="top"><div><b id="room"></b><small id="count"></small></div><div id="mid"><b id="clock" aria-label="Time left"></b><small id="score"></small></div><button id="mute">Sound on</button></div>
 <div id="say" role="status"></div>
 <div id="panel" role="group" aria-labelledby="ptitle"><h2 id="ptitle"></h2><p id="pask"></p><p id="pshow"></p><div id="pbody"></div><p id="pmsg" role="status"></p><div id="row"><button id="hint">Hint</button><button id="back">Step back</button></div></div>
-<div id="start" class="cover"><h1>Haunted Castle</h1><p>Drag to look around, tap the floor to walk, and tap things to look closer. You have 10 minutes for each room.</p><button id="go">Enter the castle</button><div id="rooms"><button data-room="1">Start in the Dungeon</button><button data-room="2" id="towerbtn">Start in the Dark Tower</button></div><div id="load">Lighting the candles…<i><b id="bar"></b></i></div><p id="nogl">This browser can’t show 3D. <a href="haunted-castle.html">Play the original game</a> instead.</p><a class="back" href="haunted-castle.html">Play the original game</a>
-<p id="credit">Skeleton: BodyParts3D © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed for this game. <a href="castle3d/CREDITS.md">All credits</a></p></div>
+<div id="start" class="cover"><h1>Haunted Castle</h1><p>Drag to look around, tap the floor to walk, and tap things to look closer. You have 10 minutes for each room.</p><button id="go">Enter the castle</button><div id="rooms"><button data-room="1" id="dungeonbtn">Start in the Dungeon</button><button data-room="2" id="towerbtn">Start in the Dark Tower</button></div><div id="load">Lighting the candles…<i><b id="bar"></b></i></div><p id="nogl">This browser can’t show 3D. <a href="haunted-castle.html">Play the original game</a> instead.</p><a class="back" href="haunted-castle.html">Play the original game</a>
+<p id="credit">Skeleton: BodyParts3D © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed for this game. <a href="castle3d/CREDITS.txt">All credits</a></p></div>
 <div id="fade" class="cover" role="status"><p id="fnews"></p><h1 id="fname"></h1><p id="fintro"></p><button id="fgo" hidden>Try again</button></div>
 <div id="late" class="cover"><h1>Time’s up!</h1><p>The castle keeps you a little longer. The puzzles change every time.</p><button id="retry">Try this room again</button></div>
-<div id="end" class="cover"><h1 id="etitle">You escaped!</h1><p><b id="total"></b> points. Time <b id="time"></b>, hints used <b id="used"></b>.</p><p id="pro">There is one more room at the top of the castle: the Dark Tower, for PlayAI Pro players. <a href="/account.html">See what’s in Pro</a></p><button id="again">Play again</button><a class="back" href="/">Back to PlayAI</a></div>
+<div id="end" class="cover"><h1 id="etitle">You escaped!</h1><p><b id="total"></b> points. Time <b id="time"></b>, hints used <b id="used"></b>.</p><p id="pro">There is one more room at the top of the castle: the Dark Tower, for PlayAI Pro players. <a href="/account.html">See what’s in Pro</a>. Accounts are for ages 16 and over, so ask a parent if you’re younger.</p><button id="again">Play again</button><button id="share">Share my score</button><a class="back" href="/">Back to PlayAI</a></div>
 <script src="/account.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
 <script type="module" src="castle3d/castle.js"></script>
 </body>
 </html>

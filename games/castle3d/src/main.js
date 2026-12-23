@@ -535,6 +535,11 @@ $('back').onclick = () => leave(); $('hint').onclick = hint; $('mute').onclick =
 document.addEventListener('visibilitychange', () => { if (snd.c) document.hidden ? snd.c.suspend() : snd.c.resume(); });
 $('again').onclick = () => { G.score = G.hints = G.used = 0; enter(0); };
 const begin = i => { snd.init(); document.body.classList.add('playing'); if (i) return enter(i); reset(ROOM); hud(); snd.room(); G.on = true; flyTo({ p: eye, yaw: .04, pitch: 0 }, 2.2); say(ROOM.hello, true); setTimeout(() => load(ROOMS[1]).catch(() => {}), TEST ? 1e8 : 6000); };
+$('share').onclick = async () => {
+  const text = `👻 I escaped the Haunted Castle in 3D with ${G.score} points in ${mmss(G.used)}! Can you beat me? 🏰`, url = 'https://www.playai.live/games/haunted-castle-3d.html';
+  try { if (navigator.share) await navigator.share({ title: 'Haunted Castle in 3D', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); $('share').textContent = 'Copied!'; setTimeout(() => $('share').textContent = 'Share my score', 2000); } } catch {}
+};
+document.body.classList.toggle('allrooms', location.search.includes('rooms'));      // ?rooms shows a button for every room, for testing
 $('go').onclick = () => begin(0); document.querySelectorAll('[data-room]').forEach(b => b.onclick = () => begin(+b.dataset.room));
 
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(quality); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 74 : 60; camera.updateProjectionMatrix(); for (const p of [dust, motes, sparks]) if (p) p.material.uniforms.px.value = h * quality; if (G.focus && !fly) { const f = viewFor(G.focus); cam.p.copy(f.p); cam.yaw = f.yaw; cam.pitch = f.pitch; cam.shift = f.shift; cam.shiftX = f.shiftX; } }
