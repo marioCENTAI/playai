@@ -1,3 +1,5 @@
+import { getUser, isPro, saveToAccount, sameSite, storageReady } from './_lib/account.js';
+
 // Server-side proxy to the Claude API. The browser says which feature it is and
 // sends messages; the model, system prompt and token limits are fixed here, so
 // the endpoint can't be used as a free general-purpose API on our key.
@@ -24,8 +26,6 @@ const FEATURES = {
   game: { system: GAME_PROMPT, maxTokens: 2000, maxMessages: 1, maxChars: 6000 }
 };
 
-const ALLOWED_HOSTS = ['playai.live', 'www.playai.live'];
-
 // Best effort only: each server instance keeps its own counts. The hard limit is
 // the monthly spend limit set in the Claude Console.
 const WINDOW_MS = 60 * 60 * 1000;
@@ -42,13 +42,18 @@ function rateLimited(ip) {
   return false;
 }
 
-function sameSite(req) {
-  try {
-    const host = new URL(req.headers.origin).host;
-    return ALLOWED_HOSTS.includes(host) || host === req.headers.host;
-  } catch {
-    return false;
-  }
+// Questions a month for signed-in CareerAI users, counted on the account.
+const MONTHLY = { free: 20, pro: 200 };
+
+async function careerQuota(req) {
+  const user = storageReady() ? await getUser(req) : null;
+  if (!user) return null;
+  const month = new Date().toISOString().slice(0, 7);
+  const saved = user.app_metadata?.playai_career;
+  const used = saved?.month === month ? saved.used : 0;
+  const pro = await isPro(req, user);
+  const left = (pro ? MONTHLY.pro : MONTHLY.free) - used;
+  return { user, pro, left, count: () => saveToAccount(user, 'playai_career', { month, used: used + 1 }) };
 }
 
 function validMessages(messages, feature) {
@@ -80,6 +85,9 @@ export default async function handler(req, res) {
   if (rateLimited(ip)) return res.status(429).json({ error: 'Too many requests. Please try again later.' });
 
   try {
+    const quota = name === 'career' ? await careerQuota(req) : null;
+    if (quota && quota.left <= 0) return res.status(429).json({ error: 'limit', pro: quota.pro });
+
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -108,7 +116,8 @@ export default async function handler(req, res) {
       console.error('Claude API returned no usable text', data.stop_reason);
       return res.status(502).json({ error: 'The AI could not answer that.' });
     }
-    return res.status(200).json({ content: [{ type: 'text', text }] });
+    if (quota) await quota.count().catch(error => console.error(error.message));
+    return res.status(200).json({ content: [{ type: 'text', text }], ...(quota && { left: quota.left - 1 }) });
   } catch (error) {
     console.error('Claude API request failed', error);
     return res.status(502).json({ error: 'The AI is unavailable right now.' });
