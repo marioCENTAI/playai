@@ -307,9 +307,9 @@ footer a{color:var(--purple-light);text-decoration:none;}
       <div class="paywall-feature">Retirement wealth calculation</div>
       <div class="paywall-feature">Unlimited replays</div>
     </div>
-    <button class="unlock-btn" onclick="unlockGame()">See PlayAI plans →</button>
+    <button class="unlock-btn" onclick="location.href='/daily.html'">Try the Daily Challenge →</button>
     <br><br>
-    <button class="replay-btn" onclick="restartGame()">Play free version again</button>
+    <button class="replay-btn" onclick="restartGame()">Play again</button>
   </div>
 </div>
 </div>
@@ -319,7 +319,7 @@ footer a{color:var(--purple-light);text-decoration:none;}
 // ============================================
 // CONFIG
 // ============================================
-const CONFIG={FREE_CHAPTERS:6,TIMER_SECONDS:45,PAYWALL_URL:'/#pricing'};
+const CONFIG={FREE_CHAPTERS:6,TIMER_SECONDS:45};
 
 // ============================================
 // LIFE STAGES
@@ -841,7 +841,6 @@ function shareResult(){
 function copyResult(){
   navigator.clipboard.writeText(`My Life Simulator result: ${fmt(state.wealth)} by age 35 | ${state.smartMoves}/${state.totalDecisions} smart decisions | playai.live`).then(()=>alert('Copied!'));
 }
-function unlockGame(){window.open(CONFIG.PAYWALL_URL,'_blank');}
 function restartGame(){
   activeScenarios=getScenarios();
   clearInterval(state.timer);
@@ -862,7 +861,7 @@ if(challenge){
   note.textContent=`${challenge.name} reached ${fmt(challenge.wealth)} by 35. Can you beat that?`;
   note.style.display='block';
 }
-window.startGame=startGame;window.nextScenario=nextScenario;window.unlockGame=unlockGame;window.restartGame=restartGame;window.shareResult=shareResult;window.copyResult=copyResult;
+window.startGame=startGame;window.nextScenario=nextScenario;window.restartGame=restartGame;window.shareResult=shareResult;window.copyResult=copyResult;
 </script>
 </body>
 </html>

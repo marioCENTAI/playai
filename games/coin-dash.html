@@ -79,7 +79,7 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
 </div>
 
 <script>
-const FREE_LEVELS=2, PAYWALL_URL='/#pricing';
+const FREE_LEVELS=2;
 
 // ============================================
 // LEVEL THEMES — completely different worlds
@@ -1079,7 +1079,7 @@ function playNext(){
 function showPW(name){
   document.getElementById('ss').style.display='none';
   const ds=document.getElementById('ds');ds.style.display='flex';
-  ds.innerHTML=`<div style="font-size:44px;margin-bottom:8px;">🔒</div><div class="stitle">Premium Level</div><div class="ssub">${name} requires PlayAI Pro</div><div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 16px;margin-bottom:16px;text-align:left;max-width:280px;font-size:12px;color:rgba(255,255,255,0.55);line-height:1.9;">✦ All 6 Coin Dash levels<br>✦ Life Simulator full game<br>✦ All future PlayAI games<br>✦ CentAI unlimited questions</div><button onclick="window.open('${PAYWALL_URL}','_blank')" ontouchend="window.open('${PAYWALL_URL}','_blank');event.preventDefault();" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:none;padding:12px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;width:100%;max-width:280px;margin-bottom:8px;touch-action:manipulation;">Unlock All — €24.99/mo</button><button onclick="showStart()" ontouchend="showStart();event.preventDefault();" style="background:transparent;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.1);padding:8px 20px;border-radius:8px;font-size:12px;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">← Back</button>`;
+  ds.innerHTML=`<div style="font-size:44px;margin-bottom:8px;">🔒</div><div class="stitle">Premium Level</div><div class="ssub">${name} opens with PlayAI Pro, which is coming soon.</div><button onclick="showStart()" ontouchend="showStart();event.preventDefault();" style="background:transparent;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.1);padding:8px 20px;border-radius:8px;font-size:12px;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">← Back</button>`;
 }
 
 async function showDead(completed){

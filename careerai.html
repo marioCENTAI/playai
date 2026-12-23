@@ -371,7 +371,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
 <section class="pricing" id="pricing">
   <div style="text-align:center;margin-bottom:48px;position:relative;">
     <div class="section-label" style="text-align:center;">Pricing</div>
-    <div class="section-title" style="text-align:center;max-width:100%;color:#fff;margin-bottom:0;">One subscription. Everything unlocked.</div>
+    <div class="section-title" style="text-align:center;max-width:100%;color:#fff;margin-bottom:0;">Start free. One simple plan later.</div>
     
   </div>
   <div class="pricing-grid">
@@ -389,31 +389,16 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
       <a href="#chat-section" class="price-btn free">Get started free</a>
     </div>
     <div class="price-card featured">
-      <div style="display:inline-block;background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:8px;">Most popular</div>
-      <div class="price-name">Pro</div>
-      <div class="price-amount">€14.99</div>
-      <div class="price-period">per month</div>
+      <div class="price-name">Pro · coming soon</div>
+      <div class="price-amount">€7.99</div>
+      <div class="price-period">per month, or €59 a year</div>
       <ul class="price-features">
-        <li>Unlimited questions</li>
-        <li>Full career coaching</li>
+        <li>More questions every month</li>
         <li>Detailed CV review</li>
         <li>Interview practice</li>
-        <li>50+ languages</li>
-        <li>Priority support</li>
+        <li>Everything in PlayAI Pro</li>
       </ul>
-      <a href="https://buy.stripe.com/fZu9AU3ml2xJdPM6ts7EQ02" target="_blank" class="price-btn pro">Start Pro →</a>
-    </div>
-    <div class="price-card">
-      <div class="price-name">Elite</div>
-      <div class="price-amount">€39.99</div>
-      <div class="price-period">per month</div>
-      <ul class="price-features">
-        <li>Everything in Pro</li>
-        <li>All future AI tools</li>
-        <li>Priority support</li>
-        <li>API access</li>
-      </ul>
-      <a href="https://buy.stripe.com/3cIdRabSRgozdPM9FE7EQ03" target="_blank" class="price-btn elite">Start Elite →</a>
+      <a href="#chat-section" class="price-btn pro">Try CareerAI free</a>
     </div>
   </div>
 </section>
@@ -440,8 +425,8 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
       <div class="faq-a">CareerAI is set up specifically for career coaching. It focuses on job markets, CV standards, interview techniques, and salary benchmarks. It gives focused career advice rather than general AI responses.</div>
     </div>
     <div class="faq-item" onclick="var a=this.querySelector('.faq-a');a.style.display=a.style.display==='block'?'none':'block';this.querySelector('.faq-q').style.color=a.style.display==='block'?'#0d9488':''">
-      <div class="faq-q">Can I cancel my subscription anytime?</div>
-      <div class="faq-a">Yes — cancel anytime with no questions asked. Your access continues until the end of your billing period.</div>
+      <div class="faq-q">When will Pro be available?</div>
+      <div class="faq-a">We're still building it. CareerAI is free to try until then. If you already pay for a plan, email us and we'll sort it out.</div>
     </div>
   </div>
 </section>
@@ -464,7 +449,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
   <div class="modal-box">
     <div style="font-size:48px;margin-bottom:12px;">🚀</div>
     <h3>You've used your free questions</h3>
-    <p>Create a free account to get 20 questions per month, or upgrade to Pro for unlimited career coaching.</p>
+    <p>Create a free account to get 20 questions per month.</p>
     <a href="#" onclick="showAuth('signup');document.getElementById('limit-modal').style.display='none';" class="modal-btn modal-primary">Create free account →</a>
     <a href="#pricing" onclick="document.getElementById('limit-modal').style.display='none';" class="modal-btn modal-secondary" style="display:block;padding:12px;border-radius:12px;text-align:center;color:var(--ink-muted);border:1.5px solid var(--border-strong);font-size:14px;text-decoration:none;">See pricing plans</a>
     <button onclick="document.getElementById('limit-modal').style.display='none'" style="background:none;border:none;color:var(--ink-faint);font-size:13px;cursor:pointer;margin-top:8px;">Maybe later</button>
@@ -683,7 +668,10 @@ async function handleAuth() {
   const { data, error } = authMode === 'login'
     ? await sb.auth.signInWithPassword({email, password})
     : await sb.auth.signUp({email, password});
-  if(error) { alert('Error: ' + error.message); return; }
+  if(error) {
+    alert(/fetch/i.test(error.message) ? "Accounts aren't available right now. Please try again later." : 'Error: ' + error.message);
+    return;
+  }
 
   document.getElementById('auth-modal').style.display = 'none';
   if(!data.session) {
