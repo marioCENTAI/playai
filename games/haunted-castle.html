@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Haunted Castle Escape — PlayAI</title>
+<meta name="description" content="Solve spooky puzzles and escape the haunted castle in this free escape room game for ages 8 to 14.">
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -91,6 +92,12 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
 .clickable:hover{filter:brightness(1.4) drop-shadow(0 0 8px #a78bfa);}
 .solved-item{filter:brightness(0.5) saturate(0);}
 </style>
+<link rel="canonical" href="https://www.playai.live/games/haunted-castle.html">
+<meta property="og:title" content="Haunted Castle — free escape room game">
+<meta property="og:url" content="https://www.playai.live/games/haunted-castle.html">
+<meta property="og:image" content="https://www.playai.live/og-image.png">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <nav>
@@ -156,14 +163,14 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
 <!-- PAYWALL -->
 <div id="paywall">
   <div style="font-size:48px;margin-bottom:10px;">🔒</div>
-  <div style="font-family:Creepster,cursive;font-size:24px;color:#a78bfa;margin-bottom:6px;letter-spacing:1px;">MORE ROOMS AWAIT!</div>
-  <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:18px;max-width:280px;line-height:1.6;">Unlock the Dungeon, Tower, Crypt and Throne Room for the full escape experience!</div>
+  <div style="font-family:Creepster,cursive;font-size:24px;color:#a78bfa;margin-bottom:6px;letter-spacing:1px;">MORE ROOMS ARE COMING!</div>
+  <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:18px;max-width:280px;line-height:1.6;">You've finished every room that's open today. These are the ones we plan to build next:</div>
   <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;margin-bottom:18px;text-align:left;max-width:280px;">
     <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:2;">
       🏰 Room 2: The Dungeon<br>🗼 Room 3: The Dark Tower<br>⚰️ Room 4: The Crypt<br>👑 Room 5: The Throne Room
     </div>
   </div>
-  <button onclick="window.open('https://playai.live/#pricing','_blank')" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:none;padding:13px 32px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;width:100%;max-width:280px;margin-bottom:8px;touch-action:manipulation;">Unlock All Rooms — €2.99</button>
+  <button onclick="window.location.href='/#games'" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:none;padding:13px 32px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;width:100%;max-width:280px;margin-bottom:8px;touch-action:manipulation;">Play another game</button>
   <button onclick="document.getElementById('paywall').style.display='none'" style="background:transparent;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.1);padding:10px 24px;border-radius:8px;font-size:13px;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">Maybe Later</button>
 </div>
 
@@ -598,10 +605,10 @@ The correct answer is: "${G.currentPuzzle.answer}"
 Give a helpful hint (NOT the answer) that guides a child aged 8-14 toward the solution.
 Be friendly, fun, use ghost/spooky emojis. Max 2 sentences. Don't reveal the answer directly!`;
 
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const r = await fetch('/api/chat', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:prompt}]})
+      body: JSON.stringify({feature:'game', messages:[{role:'user',content:prompt}]})
     });
     const d = await r.json();
     const hint = d.content?.[0]?.text || G.currentPuzzle.hints[G.hintsUsed-1] || "Think carefully about the clues in the puzzle! 👻";
@@ -640,7 +647,7 @@ function exitRoom() {
   const wrap = document.getElementById('next-room-wrap');
   if(nextRoom) {
     if(nextRoom.premium) {
-      wrap.innerHTML = `<button onclick="showPaywall()" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:none;padding:11px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">🔒 Unlock ${nextRoom.emoji} ${nextRoom.name}</button>`;
+      wrap.innerHTML = `<button onclick="showPaywall()" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:none;padding:11px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">🔒 Coming soon: ${nextRoom.emoji} ${nextRoom.name}</button>`;
     } else {
       wrap.innerHTML = `<button onclick="nextRoom_()" style="background:linear-gradient(135deg,#059669,#065f46);color:#fff;border:none;padding:11px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;">▶ Next: ${nextRoom.emoji} ${nextRoom.name}</button>`;
     }
@@ -663,10 +670,10 @@ Write a fun 2-sentence congratulation as Boo the Ghost:
 2. Comment on their performance (fast = praise speed, many hints = encourage trying harder next time)
 Keep it fun for kids aged 8-14! Sign off as "— Boo 👻"`;
 
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const r = await fetch('/api/chat', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:prompt}]})
+      body: JSON.stringify({feature:'game', messages:[{role:'user',content:prompt}]})
     });
     const d = await r.json();
     document.getElementById('final-ai-text').textContent = d.content?.[0]?.text ||

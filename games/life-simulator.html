@@ -178,6 +178,12 @@ footer{text-align:center;padding:24px 5vw;font-size:12px;color:rgba(255,255,255,
 footer a{color:var(--purple-light);text-decoration:none;}
 @media(max-width:480px){.end-wealth{font-size:40px;}}
 </style>
+<link rel="canonical" href="https://www.playai.live/games/life-simulator.html">
+<meta property="og:title" content="Life Simulator — how rich will you be at 35?">
+<meta property="og:url" content="https://www.playai.live/games/life-simulator.html">
+<meta property="og:image" content="https://www.playai.live/og-image.png">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <nav>
@@ -201,7 +207,7 @@ footer a{color:var(--purple-light);text-decoration:none;}
   </div>
   <input id="name-input" type="text" placeholder="What's your name?" maxlength="20"/>
   <button class="start-btn" onclick="startGame()">Begin my life →</button>
-  <p class="free-note">Free: Ages 18–35 · Full life to 65 for €2.99</p>
+  <p class="free-note">Free: Ages 18–35 · Ages 35–65 coming later</p>
 </div>
 
 <!-- GAME -->
@@ -274,7 +280,7 @@ footer a{color:var(--purple-light);text-decoration:none;}
     <div class="end-percentile" id="end-percentile"></div>
   </div>
   <div class="lb-panel">
-    <div class="lb-hdr">🏆 This Week's Top Players</div>
+    <div class="lb-hdr">🏆 How You Compare (example players)</div>
     <div id="lb-rows"></div>
   </div>
   <div class="timeline">
@@ -291,15 +297,15 @@ footer a{color:var(--purple-light);text-decoration:none;}
   </div>
   <div class="paywall-card">
     <h3>🚀 Your story doesn't end at 35</h3>
-    <p>Unlock the full game and live from 35 to retirement. Buy a house, build a company, survive a financial crisis, and find out if you can retire a millionaire.</p>
+    <p>We are working on the next chapter, from 35 to retirement. Buy a house, build a company, survive a financial crisis, and find out if you can retire a millionaire.</p>
     <div class="paywall-features">
       <div class="paywall-feature">12 more dramatic life decisions (ages 35–65)</div>
       <div class="paywall-feature">Real estate crash · Startup failure · Divorce · Inheritance</div>
       <div class="paywall-feature">AI coaching on every single choice</div>
       <div class="paywall-feature">Retirement wealth calculation</div>
-      <div class="paywall-feature">Unlimited replays · Global leaderboard</div>
+      <div class="paywall-feature">Unlimited replays</div>
     </div>
-    <button class="unlock-btn" onclick="unlockGame()">Unlock full life — €2.99 →</button>
+    <button class="unlock-btn" onclick="unlockGame()">See PlayAI plans →</button>
     <br><br>
     <button class="replay-btn" onclick="restartGame()">Play free version again</button>
   </div>
@@ -311,7 +317,7 @@ footer a{color:var(--purple-light);text-decoration:none;}
 // ============================================
 // CONFIG
 // ============================================
-const CONFIG={FREE_CHAPTERS:6,TIMER_SECONDS:20,PAYWALL_URL:'https://playai.live/#pricing',API_MODEL:'claude-sonnet-4-20250514',MAX_TOKENS:1000};
+const CONFIG={FREE_CHAPTERS:6,TIMER_SECONDS:20,PAYWALL_URL:'https://playai.live/#pricing'};
 
 // ============================================
 // LIFE STAGES
@@ -699,7 +705,7 @@ Write like a brilliant mentor who genuinely cares. No bullet points. Direct and 
 
 async function callAI(prompt){
   try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CONFIG.API_MODEL,max_tokens:CONFIG.MAX_TOKENS,messages:[{role:'user',content:prompt}]})});
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature:'game',messages:[{role:'user',content:prompt}]})});
     const d=await r.json();
     return d.content?.[0]?.text||null;
   }catch(e){return null;}
@@ -804,7 +810,7 @@ async function showEnd(){
   document.getElementById('end-rating').textContent=rating+' · '+state.smartMoves+'/'+state.totalDecisions+' smart decisions';
   const all=[...LEADERBOARD.map(l=>l.wealth),state.wealth].sort((a,b)=>b-a);
   const rank=all.indexOf(state.wealth)+1;
-  document.getElementById('end-percentile').textContent='Ranked #'+rank+' this week';
+  document.getElementById('end-percentile').textContent='Ranked #'+rank+' against our example players';
   const combined=[...LEADERBOARD,{name:state.playerName+' 👈 you',wealth:state.wealth,isYou:true}].sort((a,b)=>b.wealth-a.wealth).slice(0,6);
   document.getElementById('lb-rows').innerHTML=combined.map((p,i)=>`<div class="lb-row"><span class="lb-rank">${i+1}</span><span class="lb-name ${p.isYou?'lb-you':''}">${p.name}</span><span class="lb-score">${fmt(p.wealth)}</span></div>`).join('');
   document.getElementById('timeline-rows').innerHTML=state.decisions.map(d=>`<div class="timeline-row"><span class="t-age">Age ${d.age}</span><span class="t-text">${d.choice.substring(0,55)}${d.choice.length>55?'...':''}</span><span class="t-result ${d.good?'good':'bad'}">${d.good?'✓':'✗'} ${d.change!==0?(d.change>0?'+':'')+fmt(Math.abs(d.change)):''}</span></div>`).join('');

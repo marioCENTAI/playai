@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Coin Dash — PlayAI</title>
+<meta name="description" content="Run, jump and collect coins while dodging debt in this free runner game that teaches money lessons.">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -43,6 +44,12 @@ nav{padding:0 16px;height:44px;display:flex;align-items:center;justify-content:s
 @keyframes bce{0%{transform:scale(0.5);}70%{transform:scale(1.1);}100%{transform:scale(1);}}
 @keyframes fl{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-50px);}}
 </style>
+<link rel="canonical" href="https://www.playai.live/games/coin-dash.html">
+<meta property="og:title" content="Coin Dash — free money runner game">
+<meta property="og:url" content="https://www.playai.live/games/coin-dash.html">
+<meta property="og:image" content="https://www.playai.live/og-image.png">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <nav>
@@ -1072,7 +1079,7 @@ async function showDead(completed){
   ds.innerHTML=`<div style="font-size:44px;margin-bottom:6px;animation:bce 0.5s ease;">${completed?'🏆':'💥'}</div><div class="stitle" style="color:${completed?'#fbbf24':'#fff'}">${completed?'LEVEL COMPLETE!':'CRASHED!'}</div><div class="stats"><div class="sb"><div class="sv" style="color:${lv.color}">${G.score.toLocaleString()}</div><div class="sl">Score</div></div><div class="sb"><div class="sv" style="color:#fbbf24">${G.coins_}</div><div class="sl">Coins</div></div><div class="sb"><div class="sv" style="color:#6ee7b7">${Math.round(G.prog*100)}%</div><div class="sl">Done</div></div></div>${completed&&nextLv&&!nextLv.premium?`<button onclick="playNext()" ontouchend="playNext();event.preventDefault();" style="background:linear-gradient(135deg,${nextLv.color},#000);color:#fff;border:2px solid ${nextLv.color};padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;width:100%;max-width:280px;margin-bottom:8px;touch-action:manipulation;">▶ ${nextLv.emoji} ${nextLv.name}</button>`:completed&&nextLv&&nextLv.premium?`<button onclick="showPW('${nextLv.name}')" ontouchend="showPW('${nextLv.name}');event.preventDefault();" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:none;padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;width:100%;max-width:280px;margin-bottom:8px;touch-action:manipulation;">🔒 Unlock ${nextLv.emoji} ${nextLv.name}</button>`:''}<button onclick="restartGame()" ontouchend="restartGame();event.preventDefault();" style="background:linear-gradient(135deg,#059669,#065f46);color:#fff;border:none;padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;width:100%;max-width:280px;margin-bottom:6px;touch-action:manipulation;">↺ Try Again</button><button onclick="showStart()" ontouchend="showStart();event.preventDefault();" style="background:transparent;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.1);padding:7px 18px;border-radius:8px;font-size:12px;cursor:pointer;font-family:DM Sans,sans-serif;touch-action:manipulation;margin-bottom:8px;">Level Select</button><div class="aip"><div class="aih">🤖 AI Coach</div><div id="ait">Analysing...</div></div>`;
   try{
     const p=`You are AI coach in "Coin Dash" on PlayAI.live. Player ${completed?'completed':'crashed on'} level "${lv.name}" (${lv.desc}). Score:${G.score}, Coins:${G.coins_}, Progress:${Math.round(G.prog*100)}%. ONE fun sentence with emojis connecting their run to a money lesson. Max 1 sentence!`;
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:p}]})});
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature:'game',messages:[{role:'user',content:p}]})});
     const d=await r.json();
     const el=document.getElementById('ait');
     if(el)el.textContent=d.content?.[0]?.text||`${completed?'🏆 Amazing!':'💪 Keep going!'} Every coin collected = real savings habit! 💰`;

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Money Snake — PlayAI</title>
+<meta name="description" content="A free snake game that teaches money skills: collect coins, avoid debt bombs and get tips from Rico.">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{--purple:#7c3aed;--purple-light:#a78bfa;--purple-dark:#4c1d95;--ink:#0f172a;--white:#ffffff;}
@@ -70,6 +71,12 @@ nav{padding:0 16px;height:48px;display:flex;align-items:center;justify-content:s
 .ai-typing::after{content:'...';animation:dots 1s infinite;}
 @keyframes dots{0%,20%{content:'.';}40%,60%{content:'..';}80%,100%{content:'...'}}
 </style>
+<link rel="canonical" href="https://www.playai.live/games/money-snake.html">
+<meta property="og:title" content="Money Snake — free money game">
+<meta property="og:url" content="https://www.playai.live/games/money-snake.html">
+<meta property="og:image" content="https://www.playai.live/og-image.png">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <nav>
@@ -349,7 +356,7 @@ Write 3 fun sentences AS RICO THE SNAKE:
 2. One fun money lesson based on their stats (many bombs = talk about debt, few coins = talk about saving)
 3. A real challenge: "This week, try to save €X!" (amount = score/100, min €1)
 Keep it fun, for kids age 7-14, max 3 sentences. Sign off "— Rico 🐍"`;
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature:'game',messages:[{role:'user',content:prompt}]})});
     const d=await r.json();
     document.getElementById('modal-ai-text').textContent=d.content?.[0]?.text||fallbackText();
   }catch(e){document.getElementById('modal-ai-text').textContent=fallbackText();}

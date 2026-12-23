@@ -16,8 +16,8 @@
 <meta name="keywords" content="AI career coach, career advice, CV review, interview tips, salary negotiation, career change, job advice, AI career advisor">
 <meta property="og:title" content="CareerAI — Your Personal AI Career Coach">
 <meta property="og:description" content="Get personalised career advice 24/7. CV review, interview coaching, salary tips and career change guidance powered by AI.">
-<meta property="og:url" content="https://playai.live/careerai">
-<link rel="canonical" href="https://playai.live/careerai">
+<meta property="og:url" content="https://www.playai.live/careerai.html">
+<link rel="canonical" href="https://www.playai.live/careerai.html">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
 /* ============================================
@@ -191,6 +191,8 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
   .chat-messages{height:300px;}
 }
 </style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -477,7 +479,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
     <p id="auth-desc">Get 20 career questions per month — completely free.</p>
     <input type="email" class="auth-input" id="auth-email" placeholder="Your email address"/>
     <input type="password" class="auth-input" id="auth-password" placeholder="Choose a password"/>
-    <button class="auth-btn auth-primary" onclick="handleAuth()">Create account →</button>
+    <button id="auth-submit" class="auth-btn auth-primary" onclick="handleAuth()">Create account →</button>
     <button class="auth-btn auth-close" onclick="document.getElementById('auth-modal').style.display='none'" style="background:transparent;color:var(--ink-muted);border:1.5px solid var(--border-strong);cursor:pointer;">Cancel</button>
     <p style="font-size:12px;color:var(--ink-faint);text-align:center;margin-top:8px;">Already have an account? <a href="#" onclick="showAuth('login')" style="color:var(--teal);">Sign in</a></p>
   </div>
@@ -494,35 +496,10 @@ const FREE_QUESTIONS = 20;
 const GUEST_QUESTIONS = 2;
 const API_ENDPOINT = '/api/chat';
 
-const SYSTEM_PROMPT = `You are CareerAI, an expert AI career coach on PlayAI.live. You provide personalised, actionable career advice powered by Claude AI.
-
-Your expertise includes:
-- Career discovery and personality-career matching
-- CV/Resume writing, review and optimisation
-- Job interview preparation and coaching
-- Salary negotiation strategies and scripts
-- Career change planning and transition roadmaps
-- Skills gap analysis and learning recommendations
-- LinkedIn profile optimisation and personal branding
-- Workplace challenges and professional relationships
-- Promotion strategies and career advancement
-- Freelancing, entrepreneurship and side career advice
-
-Guidelines:
-- Be warm, encouraging and direct — like a brilliant friend who happens to be a career expert
-- Give specific, actionable advice — not generic tips
-- Use real examples and specific language when possible
-- When reviewing CVs, be detailed and constructive
-- For interview prep, give actual question/answer examples
-- For salary negotiation, give actual scripts
-- Respond in the same language the user writes in
-- Keep responses focused and practical
-- If asked about something outside career topics, gently redirect to career coaching`;
-
 // ============================================
 // STATE
 // ============================================
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let state = {
   user: null,
   guestCount: parseInt(localStorage.getItem('careerai_guest_count') || '0'),
@@ -534,7 +511,7 @@ let state = {
 // INIT
 // ============================================
 async function init() {
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session } } = await sb.auth.getSession();
   if(session) {
     state.user = session.user;
     document.getElementById('guest-banner').style.display = 'none';
@@ -590,19 +567,24 @@ async function sendMessage(prefill) {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: SYSTEM_PROMPT,
+        feature: 'career',
         messages: state.messages
       })
     });
     const data = await response.json();
-    const reply = data.content?.[0]?.text || "I'm having trouble connecting right now. Please try again in a moment.";
+    const reply = data.content?.[0]?.text;
+    if(!reply) throw new Error(data.error || 'No reply');
     removeTyping();
     addMessage('ai', reply);
     state.messages.push({role:'assistant', content:reply});
   } catch(e) {
     removeTyping();
+    state.messages.pop(); // keep roles alternating for the next question
+    if(!state.user) { // a failed answer shouldn't use up a free question
+      state.guestCount--;
+      localStorage.setItem('careerai_guest_count', state.guestCount);
+      updateQCount();
+    }
     addMessage('ai', "I'm having trouble connecting right now. Please try again in a moment.");
   }
 
@@ -616,13 +598,19 @@ async function sendMessage(prefill) {
   }
 }
 
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
 function addMessage(role, text) {
   const msgs = document.getElementById('chat-messages');
   const div = document.createElement('div');
   div.className = `msg ${role}`;
   const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   div.innerHTML = `
-    <div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>
+    <div class="msg-bubble">${escapeHtml(text).replace(/\n/g,'<br>')}</div>
     <div class="msg-meta">${role === 'user' ? 'You' : 'CareerAI'} · ${time}</div>
   `;
   msgs.appendChild(div);
@@ -673,13 +661,17 @@ document.getElementById('chat-input').addEventListener('input', function() {
 // ============================================
 // AUTH
 // ============================================
+let authMode = 'signup';
 function showAuth(mode) {
+  authMode = mode;
   document.getElementById('auth-modal').style.display = 'flex';
   if(mode === 'login') {
     document.getElementById('auth-title').textContent = 'Sign in';
+    document.getElementById('auth-submit').textContent = 'Sign in →';
     document.getElementById('auth-desc').textContent = 'Welcome back to CareerAI!';
   } else {
     document.getElementById('auth-title').textContent = 'Create free account';
+    document.getElementById('auth-submit').textContent = 'Create account →';
     document.getElementById('auth-desc').textContent = 'Get 20 career questions per month — completely free.';
   }
 }
@@ -689,20 +681,20 @@ async function handleAuth() {
   const password = document.getElementById('auth-password').value;
   if(!email || !password) return;
 
-  const { data, error } = await supabase.auth.signUp({email, password});
-  if(error) {
-    // Try sign in
-    const { data: data2, error: error2 } = await supabase.auth.signInWithPassword({email, password});
-    if(error2) { alert('Error: ' + error2.message); return; }
-    state.user = data2.user;
-  } else {
-    state.user = data.user;
-  }
+  const { data, error } = authMode === 'login'
+    ? await sb.auth.signInWithPassword({email, password})
+    : await sb.auth.signUp({email, password});
+  if(error) { alert('Error: ' + error.message); return; }
 
   document.getElementById('auth-modal').style.display = 'none';
+  if(!data.session) {
+    addMessage('ai', '📧 Almost there! Check your email for a confirmation link, then come back and sign in.');
+    return;
+  }
+  state.user = data.user;
   document.getElementById('guest-banner').style.display = 'none';
   document.getElementById('questions-left').style.display = 'none';
-  addMessage('ai', '✅ You\'re signed in! You now have 20 free questions per month. How can I help your career today?');
+  addMessage('ai', '✅ You\'re signed in! How can I help your career today?');
 }
 
 // FAQ
