@@ -1,0 +1,7 @@
+Life Simulator in 3D (PlayAI)
+
+Furniture, plants and surface photographs: Poly Haven (polyhaven.com), CC0, by way of the fitout-assets package.
+Rooms, houses, robot, objects and light: made for PlayAI.
+three.js: MIT License, Copyright 2010-2025 three.js authors.
+Fonts: Lilita One and DM Sans, SIL Open Font License, served by Google Fonts.
+Music and sounds: generated in the browser, no recordings used.
