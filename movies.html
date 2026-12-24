@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-68HHSNGHF1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-68HHSNGHF1');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movies — Watch Our Animated Series Free | PlayAI</title>
+<meta name="description" content="Watch PlayAI's own animated series, episode by episode. Free, no sign-up.">
+<link rel="canonical" href="https://www.playai.live/movies.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PlayAI Movies">
+<meta property="og:description" content="Our own animated series, episode by episode. Free to watch.">
+<meta property="og:url" content="https://www.playai.live/movies.html">
+<meta property="og:image" content="https://www.playai.live/movies/cinema.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/movies/room.css">
+<style>
+:root{--red:#d3203a;--rose:#ff8f9c;--ink:#0b0508;--muted:rgba(255,255,255,0.68);--line:rgba(255,255,255,0.14);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:#fff;min-height:100vh;font-size:16px;line-height:1.55;}
+a{color:inherit;}
+nav{height:60px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;}
+nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:10px 0;margin-left:22px;}
+nav a:hover{color:#fff;}
+nav .logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin:0;}
+/* As wide as fits while the whole room stays on the first screen */
+.room{max-width:max(760px,min(1500px,calc((100vh - 110px)*16/9)));margin:0 auto;}
+.room::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--ink),transparent 7%,transparent 93%,var(--ink)),linear-gradient(0deg,var(--ink),transparent 9%);}
+.screen{z-index:1;}
+.screen iframe,.screen video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;}
+.play{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;cursor:pointer;color:#fff;font:inherit;}
+.play i{position:absolute;left:50%;top:50%;width:max(60px,13cqi);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--red);transition:transform .15s;}
+.play i::after{content:'';position:absolute;left:39%;top:29%;width:34%;height:42%;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);}
+.play:hover i{transform:translate(-50%,-50%) scale(1.07);}
+.next{position:absolute;inset:0;background:#0b0508;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:max(6px,1.6cqi);padding:12px;}
+.next b{font:800 max(20px,5cqi)/1.1 'Syne',sans-serif;}
+.next p{color:var(--muted);font-size:15px;}
+.wrap{max-width:1000px;margin:0 auto;padding:8px 20px 72px;}
+h1{font-family:'Syne',sans-serif;font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.08;letter-spacing:-0.02em;text-wrap:balance;}
+h2{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin:52px 0 6px;}
+.lead{color:var(--muted);max-width:60ch;margin-top:10px;font-size:17px;}
+.now{color:var(--rose);font-weight:600;margin-bottom:4px;}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 22px;border-radius:10px;border:1.5px solid var(--line);background:none;color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;}
+.btn:hover{border-color:#fff;}
+.btn.main{background:var(--red);border-color:var(--red);}
+.btn.main:hover{background:#b3162d;}
+.eps{list-style:none;}
+.eps li{border-bottom:1px solid var(--line);}
+.ep{display:grid;grid-template-columns:168px minmax(0,1fr) auto;gap:20px;align-items:center;width:100%;padding:16px 0;background:none;border:0;color:#fff;font:inherit;text-align:left;}
+button.ep{cursor:pointer;}
+button.ep:hover strong,.more button:hover strong{text-decoration:underline;}
+.pic{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#2a0d15;}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;}
+.pic em{position:absolute;inset:0;display:grid;place-items:center;font:800 34px 'Syne',sans-serif;color:var(--rose);}
+.on .pic{outline:3px solid var(--red);outline-offset:2px;}
+.ep strong{display:block;font-size:18px;font-weight:600;line-height:1.3;}
+.ep small{display:block;color:var(--muted);font-size:15px;margin-top:3px;}
+.ep .side{color:var(--muted);font-size:14px;text-align:right;white-space:nowrap;}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin-top:16px;}
+.more button{background:none;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;}
+.more strong{display:block;margin-top:10px;font-size:17px;font-weight:600;}
+footer{border-top:1px solid var(--line);padding:28px 20px;text-align:center;color:var(--muted);font-size:14px;}
+footer a{margin:0 10px;text-decoration:none;}
+footer a:hover{color:#fff;}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px;}
+[hidden]{display:none!important;}
+@media(max-width:600px){
+  .ep{grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:start;}
+  .ep .side{grid-column:2;text-align:left;margin-top:-10px;}
+  .ep strong{font-size:16px;}.ep small{font-size:14px;}
+  .btns .btn{flex:1 1 auto;}
+}
+@media(prefers-reduced-motion:reduce){.play i{transition:none;}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<nav><a href="/" class="logo">PlayAI</a><div><a href="/#games">Games</a><a href="/#ai-tools">AI Tools</a></div></nav>
+<div class="room"><div class="room-in"><div class="screen" id="screen">
+  <div class="card"><b>First episode coming soon</b></div>
+</div></div></div>
+<main class="wrap">
+  <p class="now" id="now" hidden></p>
+  <h1 id="title">PlayAI Movies</h1>
+  <p class="lead" id="about">We're making our own animated series. Every episode will be free to watch here and on our YouTube channel. Subscribe there and YouTube can tell you when the first one is out.</p>
+  <div class="btns">
+    <button class="btn main" id="nextBtn" hidden>Next episode</button>
+    <a class="btn main" id="sub" href="https://www.youtube.com/@Playailive?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
+    <button class="btn" id="share" hidden>Share this episode</button>
+    <a class="btn" id="games" href="/#games">Play a game while you wait</a>
+  </div>
+  <section id="list" hidden><h2>Episodes</h2><ol class="eps" id="eps"></ol></section>
+  <section id="moreBox" hidden><h2>More series</h2><div class="more" id="more"></div></section>
+</main>
+<footer><a href="/">Home</a><a href="/#games">Games</a><a href="mailto:mroussis@icloud.com">Contact</a><a href="https://centai.org/privacy.html">Privacy</a></footer>
+<script src="/movies/episodes.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const day = d => new Date(d + 'T00:00');
+const isOut = ep => !!(ep.youtube || ep.file) && !(ep.date && day(ep.date) > new Date());
+const series = (window.PLAYAI_SERIES || []).filter(s => s.episodes && s.episodes.length);
+const key = (s, i) => s.id + '-' + (i + 1);
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('playai_movies')) || {}; } catch (e) {}
+const markSeen = k => { saved[k] = 1; try { localStorage.setItem('playai_movies', JSON.stringify(saved)); } catch (e) {} };
+
+let show, at, timer, ytPlayer, playId = 0;
+
+function picture(ep, n) {
+  const src = ep.picture || (ep.youtube && `https://i.ytimg.com/vi/${ep.youtube}/maxresdefault.jpg`);
+  if (!src) return el('em', '', String(n));
+  const img = new Image(); img.src = src; img.alt = '';
+  // YouTube has no large picture for some videos
+  if (!ep.picture) img.onerror = () => { img.onerror = null; img.src = `https://i.ytimg.com/vi/${ep.youtube}/hqdefault.jpg`; };
+  return img;
+}
+const nextIndex = () => show.episodes.findIndex((ep, i) => i > at && isOut(ep));
+
+function clearScreen() {
+  clearInterval(timer); playId++;
+  if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+  $('screen').replaceChildren();
+}
+function showPoster() {
+  clearScreen();
+  const ep = show.episodes[at], b = el('button', 'play'), pic = picture(ep, at + 1);
+  if (pic.tagName === 'IMG') { pic.className = 'poster'; b.append(pic); }
+  b.setAttribute('aria-label', `Play episode ${at + 1}: ${ep.title}`);
+  b.append(el('i')); b.onclick = play; $('screen').append(b);
+}
+function play() {
+  clearScreen();
+  const ep = show.episodes[at], mine = playId, over = () => { if (mine === playId) ended(); };
+  if (window.gtag) gtag('event', 'episode_play', { episode: key(show, at) });
+  if (ep.file) {
+    const v = el('video'); v.src = ep.file; v.controls = v.playsInline = true; v.onended = over;
+    $('screen').append(v); v.focus(); v.play().catch(() => {}); return;
+  }
+  const f = el('iframe'); f.id = 'yt' + mine; f.title = ep.title; f.allowFullscreen = true;
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';   // YouTube refuses to play without it
+  f.src = `https://www.youtube-nocookie.com/embed/${ep.youtube}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  $('screen').append(f);
+  // The video plays without this. It only tells us when the episode ends.
+  youtubeApi().then(YT => { if (mine === playId) ytPlayer = new YT.Player(f.id, { events: { onStateChange: e => { if (e.data === 0) over(); } } }); });
+}
+let api;
+function youtubeApi() {
+  return api = api || new Promise(done => {
+    window.onYouTubeIframeAPIReady = () => done(window.YT);
+    const s = el('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
+  });
+}
+function ended() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  markSeen(key(show, at)); drawList(); clearScreen();
+  const n = nextIndex(), box = el('div', 'next'), again = el('button', 'btn', 'Watch again');
+  again.onclick = play;
+  if (n < 0) {
+    const soon = show.episodes.find((ep, i) => i > at && !isOut(ep));
+    box.append(el('b', '', soon ? 'To be continued' : 'The end'), el('p', '', soon ? `Next: ${soon.title}. ${arrives(soon)}` : 'Thanks for watching.'), again);
+  } else {
+    let left = 8;
+    const go = el('button', 'btn main', 'Play now'), stay = el('button', 'btn', 'Stop here'), p = el('p', '', `Starts in ${left} seconds`), row = el('div', 'btns');
+    row.style.marginTop = '6px'; row.append(go, stay);
+    go.onclick = () => { pick(n); play(); };
+    stay.onclick = () => { clearInterval(timer); p.textContent = 'Ready when you are.'; stay.remove(); };
+    box.append(el('b', '', `Next: ${show.episodes[n].title}`), p, row);
+    timer = setInterval(() => { left--; if (left) p.textContent = `Starts in ${left} second${left > 1 ? 's' : ''}`; else go.onclick(); }, 1000);
+  }
+  $('screen').append(box);
+}
+const arrives = ep => ep.date && day(ep.date) > new Date() ? 'Arrives ' + day(ep.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : 'Coming soon';
+
+function pick(i) {
+  at = i;
+  const ep = show.episodes[i];
+  $('now').hidden = false; $('now').textContent = `${show.title}, episode ${i + 1}`;
+  $('title').textContent = ep.title; $('about').textContent = ep.about || show.about || '';
+  document.title = `${ep.title} — ${show.title} | PlayAI Movies`;
+  $('nextBtn').hidden = nextIndex() < 0;
+  $('sub').classList.toggle('main', nextIndex() < 0);
+  try { history.replaceState(null, '', '?watch=' + key(show, i)); } catch (e) {}
+  showPoster(); drawList();
+}
+function drawList() {
+  $('eps').replaceChildren(...show.episodes.map((ep, i) => {
+    const out = isOut(ep), row = el(out ? 'button' : 'div', 'ep'), pic = el('span', 'pic'), text = el('span'), li = el('li', i === at ? 'on' : '');
+    pic.append(picture(ep, i + 1));
+    text.append(el('strong', '', `${i + 1}. ${ep.title}`)); if (ep.about) text.append(el('small', '', ep.about));
+    row.append(pic, text, el('span', 'side', !out ? arrives(ep) : [ep.length, saved[key(show, i)] && 'Watched'].filter(Boolean).join(' · ')));
+    if (out) row.onclick = () => { pick(i); play(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+    if (i === at) row.setAttribute('aria-current', 'true');
+    li.append(row); return li;
+  }));
+}
+function open(s, i) {
+  show = s;
+  const out = s.episodes.map((ep, n) => n).filter(n => isOut(s.episodes[n]));
+  // Without a link to one episode, start at the first one this visitor hasn't finished
+  if (!out.includes(i)) i = out.find(n => !saved[key(s, n)]) ?? out[0];
+  $('share').hidden = $('list').hidden = false; $('games').hidden = true;
+  if (i === undefined) {                        // announced, nothing to play yet
+    at = -1; $('share').hidden = true; $('title').textContent = s.title; $('about').textContent = s.about || '';
+    const c = el('div', 'card'); c.append(el('b', '', s.title), el('span', '', arrives(s.episodes[0])));
+    $('nextBtn').hidden = $('now').hidden = true; $('sub').classList.add('main'); clearScreen(); $('screen').append(c); drawList();
+  } else pick(i);
+  const others = series.filter(x => x !== s);
+  $('moreBox').hidden = !others.length;
+  $('more').replaceChildren(...others.map(x => {
+    const b = el('button'), pic = el('span', 'pic'); pic.append(picture(x.episodes[0], 1));
+    b.append(pic, el('strong', '', x.title)); b.onclick = () => { open(x); scrollTo(0, 0); }; return b;
+  }));
+}
+$('nextBtn').onclick = () => { pick(nextIndex()); play(); };
+$('share').onclick = async () => {
+  const url = `https://www.playai.live/movies.html?watch=${key(show, at)}`;
+  try {
+    if (navigator.share) await navigator.share({ title: document.title, url });
+    else { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied'; setTimeout(() => $('share').textContent = 'Share this episode', 2000); }
+  } catch (e) {}
+};
+if (series.length) {
+  const m = /^(.+)-(\d+)$/.exec(new URLSearchParams(location.search).get('watch') || '');
+  open((m && series.find(s => s.id === m[1])) || series[0], m ? m[2] - 1 : undefined);
+}
+}
+</script>
+</body>
+</html>

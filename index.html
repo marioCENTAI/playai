@@ -107,6 +107,7 @@
 }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/movies/room.css">
 <style>
   :root {
     --purple: #7c3aed;
@@ -208,6 +209,17 @@
   .game-badge.soon { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.4); }
   .game-stars { font-size: 11px; color: rgba(255,255,255,0.4); }
 
+  /* MOVIES SECTION */
+  #movies { background: #0b0508; padding: 90px 0 80px; color: #fff; }
+  #movies .top { padding: 0 5vw; }
+  #movies .section-label { color: #ff8f9c; }
+  #movies .section-title { color: #fff; }
+  #movies p { color: rgba(255,255,255,0.68); max-width: 560px; font-size: 16px; line-height: 1.6; }
+  #movies .room { display: block; max-width: 1240px; margin: 36px auto 0; color: inherit; text-decoration: none; }
+  #movies .room::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #0b0508, transparent 8%, transparent 92%, #0b0508), linear-gradient(0deg, #0b0508, transparent 9%); }
+  .movies-cta { display: inline-block; margin: 28px 5vw 0; background: #d3203a; color: #fff; font-weight: 600; font-size: 16px; padding: 14px 28px; border-radius: 12px; text-decoration: none; }
+  .movies-cta:hover { background: #b3162d; }
+
   /* PRICING */
   #pricing { padding: 100px 5vw; }
   .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 860px; margin: 48px auto 0; }
@@ -244,6 +256,11 @@
   footer a { color: rgba(255,255,255,0.4); text-decoration: none; margin: 0 12px; }
   footer a:hover { color: var(--purple-light); }
 
+  @media (max-width: 900px) {
+    .nav-links { gap: 18px; }
+    .nav-links a { white-space: nowrap; }
+  }
+  @media (max-width: 760px) { .nav-links a:not(.nav-cta) { display: none; } }
   @media (max-width: 600px) {
     .nav-links a:not(.nav-cta) { display: none; }
     .hero-stats { gap: 28px; }
@@ -267,6 +284,7 @@
   <div class="nav-links">
     <a href="/daily.html">Daily Challenge</a>
     <a href="#games">Games</a>
+    <a href="#movies">Movies</a>
     <a href="#ai-tools">AI Tools</a>
     <a href="#pricing">Pricing</a>
     <a href="/account.html">Account</a>
@@ -357,6 +375,17 @@
       </div>
       
   </div>
+</section>
+
+<!-- MOVIES -->
+<section id="movies">
+  <div class="top">
+    <div class="section-label">Movies</div>
+    <div class="section-title">Take a seat. A story is coming.</div>
+    <p id="movies-line">We're making our own animated series. Every episode will be free to watch, right here.</p>
+  </div>
+  <a class="room" href="/movies.html" aria-label="Open PlayAI Movies"><div class="room-in"><div class="screen" id="movies-screen"><div class="card"><b>First episode coming soon</b></div></div></div></a>
+  <a class="movies-cta" id="movies-cta" href="/movies.html">Go to Movies</a>
 </section>
 
 <!-- AI TOOLS -->
@@ -476,7 +505,26 @@
 </footer>
 
 
+<script src="/movies/episodes.js"></script>
 <script>
+// Once an episode is out, the Movies section shows the newest one.
+{
+  const s = (window.PLAYAI_SERIES || [])[0];
+  if (s) {
+    const out = s.episodes.filter(e => (e.youtube || e.file) && !(e.date && new Date(e.date + 'T00:00') > new Date()));
+    const e = out[out.length - 1], $ = id => document.getElementById(id);
+    document.querySelector('#movies .section-title').textContent = s.title;
+    $('movies-line').textContent = s.about || '';
+    $('movies-screen').querySelector('b').textContent = s.title;
+    if (e) {
+      const n = s.episodes.indexOf(e) + 1, img = new Image();
+      img.className = 'poster'; img.alt = ''; img.src = e.picture || `https://i.ytimg.com/vi/${e.youtube}/hqdefault.jpg`;
+      if (e.picture || e.youtube) $('movies-screen').replaceChildren(img);
+      $('movies-cta').textContent = n > 1 ? `Watch episode ${n}` : 'Watch the first episode';
+      $('movies-cta').href = document.querySelector('#movies .room').href = `/movies.html?watch=${s.id}-${n}`;
+    }
+  }
+}
 // Show the visitor's Daily Challenge streak if they have one.
 try {
   const daily = JSON.parse(localStorage.getItem('playai_daily'));
