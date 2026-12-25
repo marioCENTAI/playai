@@ -2,8 +2,8 @@ import { Mesh, Group, InstancedMesh, InstancedBufferGeometry, InstancedBufferAtt
 import { $, TEST, clamp, lerp, phone, renderer, scene, root, camera, progress, tex, file, T, U, NOISE, sceneryParts, propGeometry, dynamic, film, resize, draw, Q, wetMeshes, dryOnly } from '../../../games/coin3d/src/engine.js';
 import { WORLDS as SITE_WORLDS, LOOKS, SIZE, TIPS } from '../../../games/coin3d/src/worlds.js';
 import { makeRobot } from '../../../games/coin3d/src/robot.js';
-import { sound } from '../../../games/coin3d/src/sound.js';
-import { portal } from './portal.js';
+import { sound } from 'game-sound';       // which files these two mean is set in build.sh, one pair for each game site
+import { portal } from 'game-site';
 import { UPGRADES, activeGoals } from './bank.js';
 
 // shorter levels than the site version, so that the next, faster one is never far away
@@ -13,6 +13,7 @@ const PACE = [13.5, 16.5, 19, 21.3, 23.4, 25.2, 26.7, 28], TOP = 31;
 const pace = n => (n < PACE.length ? PACE[n] : Math.min(TOP, PACE.at(-1) + (n - PACE.length + 1) * .6)) + (Wd.sea ? .8 : 0);
 const quick = () => Math.sqrt(Math.max(1, S.v / 13));            // jumps, slides and lane changes get snappier with speed
 const LX = 2.42, CH = 48, body = document.body, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touchy = portal.touch ?? phone;                             // the site knows the device better than the browser does
 const KEY = 'dodge_the_debt';
 const save = (() => { let s = {}; try { s = JSON.parse(portal.read(KEY)) || {}; } catch (e) { } return { best: s.best || [], open: s.open || [true], coins: s.coins || 0, own: s.own || {}, goals: s.goals || [] }; })();
 const keep = () => portal.write(KEY, JSON.stringify(save));
@@ -136,12 +137,12 @@ const score = () => Math.floor(S.d) + S.coins * 15 + S.bonus;
 const fund = () => { $('pig').classList.toggle('on', S.shield > 0); $('pig').textContent = 'Emergency fund' + (S.shield > 1 ? ' x' + S.shield : ''); };
 function hit(o) {
   if (S.shield) { S.shield--; S.safe = 1.5; S.hits++; sound.save(); shake = .35; say('Your emergency fund saved you!'); fund(); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.3; fx.spark(S.x + Math.cos(a) * .7, S.y + .9 + Math.sin(a) * .8, -S.d, Math.cos(a) * 4, Math.sin(a) * 4, -S.v * .8, .14, .6, [1, .35, .6], { g: 2 }); } if (o.name && !o.long) fling(o); return; }
-  S.mode = 'crash'; portal.play(false); S.end = 0; S.why = o.kind; S.vy = 4.2; S.v = -3.4; shake = .7; hurt = 1; sound.crash(); sound.stop(); const n = Math.min(26, S.coins); for (let i = 0; i < n + 12; i++) fx.spark(S.x, S.y + .9, -S.d - .3, (Math.random() - .5) * 7, 2 + Math.random() * 5, Math.random() * 6 - 1, .16, 1.1, i < n ? [1.6, .95, .22] : [.6, .6, .7], { g: 11 });
+  S.mode = 'crash'; portal.level('failed'); portal.play(false); S.end = 0; S.why = o.kind; S.vy = 4.2; S.v = -3.4; shake = .7; hurt = 1; sound.crash(); sound.stop(); const n = Math.min(26, S.coins); for (let i = 0; i < n + 12; i++) fx.spark(S.x, S.y + .9, -S.d - .3, (Math.random() - .5) * 7, 2 + Math.random() * 5, Math.random() * 6 - 1, .16, 1.1, i < n ? [1.6, .95, .22] : [.6, .6, .7], { g: 11 });
 }
 const fling = o => { o.gone = 1; o.vx = (Math.random() - .5) * 5 || 2; o.vy = 6; };
 const label = () => { $('best').textContent = `Level ${S.stage + 1}` + (save.best[level] ? `, best ${save.best[level]}` : ''); };
 function levelUp() {                                              // through the gate: a bonus, a new level, and the run goes on
-  S.base += Wd.length; S.stage++; S.bonus += 200 * S.stage; S.coins += 10; sound.win(); portal.cheer(); say(`Level ${S.stage + 1}. Faster!`, 2200); label(); for (let i = 0; i < 160; i++) fx.spark((Math.random() - .5) * 9, 4 + Math.random() * 3, -S.d - 4 - Math.random() * 12, (Math.random() - .5) * 3, Math.random() * 2, -4, .16, 2.4 + Math.random(), [[1.2, .3, .6], [.3, 1.1, 1], [1.2, .8, .2], [.7, .4, 1.4]][i % 4], { g: 2.6, sq: 1, drag: 1.2 });
+  S.base += Wd.length; S.stage++; S.bonus += 200 * S.stage; S.coins += 10; sound.win(); portal.level('completed'); portal.level('started'); say(`Level ${S.stage + 1}. Faster!`, 2200); label(); for (let i = 0; i < 160; i++) fx.spark((Math.random() - .5) * 9, 4 + Math.random() * 3, -S.d - 4 - Math.random() * 12, (Math.random() - .5) * 3, Math.random() * 2, -4, .16, 2.4 + Math.random(), [[1.2, .3, .6], [.3, 1.1, 1], [1.2, .8, .2], [.7, .4, 1.4]][i % 4], { g: 2.6, sq: 1, drag: 1.2 });
   if (WORLDS[level + 1] && !save.open[level + 1]) { save.open[level + 1] = true; S.opened = WORLDS[level + 1].name; keep(); say(S.opened + ' is now open. Keep going!', 3400); }
 }
 const reached = { coins: () => S.coins, jumps: () => S.jumps, slides: () => S.slides, powers: () => S.powers, chain: () => S.longest, far: () => S.d, sea: () => Wd.sea ? S.d : 0, level: () => S.stage + 1, score: () => score() };
@@ -248,9 +249,9 @@ const close = () => { clearInterval(offer); offer = null; };
 function revive() {
   for (const o of live) if (o.d - S.d < 45 && o.d > S.d - 14) { o.m.visible = false; o.taken = 1; } S.mode = 'run'; S.end = 0; S.v = 8; S.y = S.vy = S.slide = 0; S.safe = 3; hurt = shake = 0; show('play'); portal.play(true); sound.duck(false); sound.play(Wd.song); say('Back on your feet!'); last = performance.now();
 }
-let busy = false; async function ad(kind) { if (busy) return false; busy = true; body.classList.add('busy'); const ok = await portal.ad(kind, v => sound.sleep(v)); busy = false; body.classList.remove('busy'); return ok; }
+let busy = false; async function ad(kind) { if (busy) return false; busy = true; body.classList.add('busy'); const ok = await portal.ad(kind, v => sound.sleep(v || siteStop)); busy = false; body.classList.remove('busy'); return ok; }
 $('rcoins').onclick = () => { close(); save.coins -= PRICE; keep(); revive(); };
-$('rad').onclick = async () => { close(); if (await ad('rewarded')) revive(); else { say('No video is available right now.'); finish(); } };
+$('rad').onclick = async () => { close(); if (await ad('rewarded')) revive(); else { say('No ad is available right now.'); finish(); } };
 $('rno').onclick = () => { close(); finish(); };
 function menu() {
   const el = $('levels'); el.textContent = ''; WORLDS.forEach((w, i) => { const b = document.createElement('button'), open = i === 0 || save.open[i]; b.className = 'lv' + (i === level ? ' sel' : ''); b.disabled = !open; b.innerHTML = `<b>${w.name}</b><small>${open ? (save.best[i] ? 'Best ' + save.best[i] : 'Not played yet') : 'Reach level 2 in ' + WORLDS[i - 1].name}</small>`; b.setAttribute('aria-pressed', i === level); b.onclick = () => choose(i); el.append(b); });
@@ -263,7 +264,7 @@ async function ready() {
 }
 function go() {
   if (!body.classList.contains('ready') || going) return; sound.start(); sound.click(); going = true; reset(); show('play'); hud(); fund(); label(); const t0 = performance.now(), w = Wd;
-  const f = () => { intro = clamp((performance.now() - t0) / 1250, 0, 1); if (intro < 1) return requestAnimationFrame(f); S.mode = 'run'; S.v = 6; going = false; portal.play(true); sound.play(w.song); if (!save.best[level]) once('how' + level, phone ? 'Swipe left or right to change lane.' : 'Use the arrow keys. Up jumps, down slides.'); }; f();
+  const f = () => { intro = clamp((performance.now() - t0) / 1250, 0, 1); if (intro < 1) return requestAnimationFrame(f); S.mode = 'run'; S.v = 6; going = false; portal.level('started'); portal.play(true); sound.play(w.song); if (!save.best[level]) once('how' + level, touchy ? 'Swipe left or right to change lane.' : 'Use the arrow keys. Up jumps, down slides.'); }; f();
 }
 function finish() {
   goals(); show('end'); const s = score(), best = save.best[level] || 0, fresh = s > best, earned = Math.round(S.coins * (1 + .2 * own('pay'))); if (fresh) save.best[level] = s; save.coins += earned; keep(); if (fresh && best) portal.cheer();
@@ -271,13 +272,16 @@ function finish() {
   const L = TIPS[S.why] || TIPS.debt; $('tip').textContent = L[tipN++ % L.length]; goalList($('goals2'), S.paid); wallet(); $('againb').focus({ preventScroll: true }); sound.duck(true);
 }
 let tipN = Math.floor(Math.random() * 4);
-async function retry() { if (busy) return; sound.click(); if (!S.asked) await ad('midgame'); sound.duck(false); reset(); portal.play(true); intro = 1; show('play'); S.mode = 'run'; S.v = 6; hud(); fund(); label(); sound.play(Wd.song); }
+async function retry() { if (busy) return; sound.click(); if (!S.asked) await ad('midgame'); sound.duck(false); reset(); portal.level('started'); portal.play(true); intro = 1; show('play'); S.mode = 'run'; S.v = 6; hud(); fund(); label(); sound.play(Wd.song); }
 function home() { portal.play(false); sound.stop(); sound.duck(false); paused = false; body.classList.remove('paused'); reset(); intro = 0; show('menu'); menu(); }
 function pause(v) { if (S.mode !== 'run' && v) return; paused = v; body.classList.toggle('paused', v); portal.play(!v); sound.duck(v); if (!v) last = performance.now(); else $('resume').focus({ preventScroll: true }); }
 $('go').onclick = go; $('againb').onclick = retry; $('bankb').onclick = $('bank2').onclick = bank; $('bankx').onclick = () => { sound.click(); if (from === 'menu') menu(); else wallet(); show(from); }; $('menub').onclick = $('quit').onclick = home; $('pause').onclick = () => pause(true); $('resume').onclick = () => pause(false); $('reload').onclick = () => location.reload();
 const mutes = () => { $('mute').setAttribute('aria-pressed', !sound.on); $('mute').textContent = sound.on ? 'Sound on' : 'Sound off'; };
-$('mute').onclick = () => { sound.toggle(); mutes(); };
-portal.onMute(off => { if (off === sound.on) sound.toggle(); mutes(); $('mute').disabled = off; });
+let siteOff = false, playerOff = false; const applyMute = () => { if (sound.on === (siteOff || playerOff)) sound.toggle(); mutes(); $('mute').disabled = siteOff; };
+$('mute').onclick = () => { playerOff = !playerOff; applyMute(); };
+portal.onMute(off => { siteOff = off; applyMute(); });
+let siteStop = false; portal.onPause(stop => { siteStop = stop; if (stop) pause(true); sound.sleep(stop || document.hidden); });
+$('keys').textContent = touchy ? 'Swipe left or right to change lane, up to jump, down to slide. Hold a jump to hover.' : 'Arrow keys: left and right change lane, up jumps, down slides. Hold a jump to hover. P pauses.';
 
 // keys and touch
 addEventListener('keydown', e => {
@@ -288,7 +292,7 @@ const v = $('view'); let touch = null;
 v.addEventListener('pointerdown', e => { if (S.mode !== 'run' || paused) return; touch = { id: e.pointerId, x: e.clientX, y: e.clientY, used: false, t: performance.now() }; try { v.setPointerCapture(e.pointerId); } catch (_) { } if (S.y > .3) { S.hold = true; S.holdAt = S.t - .1; } });
 v.addEventListener('pointermove', e => { if (!touch || e.pointerId !== touch.id || touch.used) return; const dx = e.clientX - touch.x, dy = e.clientY - touch.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; touch.used = true; if (Math.abs(dx) > Math.abs(dy)) dx < 0 ? left() : right(); else if (dy < 0) { S.hold = true; S.holdAt = S.t; jump(); } else duck(); });
 const lift = e => { if (!touch || e.pointerId !== touch.id) return; if (!touch.used && performance.now() - touch.t < 320) jump(); touch = null; S.hold = false; }; v.addEventListener('pointerup', lift); v.addEventListener('pointercancel', lift); v.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.mode === 'run') pause(true); sound.sleep(true); } else sound.sleep(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.mode === 'run') pause(true); sound.sleep(true); } else sound.sleep(siteStop); });
 addEventListener('resize', () => { if (robot) resize(); });
 
 // ---------------------------------------------------------------- loop

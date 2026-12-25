@@ -40,6 +40,7 @@ button:hover{background:rgba(62,44,124,.88)}button:active{transform:translateY(1
 @media (max-aspect-ratio:4/5){#menu{inset:auto 0 0;width:auto;padding:0 18px calc(18px + env(safe-area-inset-bottom));align-items:stretch}#menu:before{content:'';position:absolute;inset:-60px 0 0;z-index:-1;background:linear-gradient(transparent,rgba(9,6,24,.86) 45%);pointer-events:none}#menu h1{font-size:clamp(40px,13.4vw,76px);text-align:center;white-space:nowrap}#menu h1 br{display:none}#intro{margin:10px auto 14px;text-align:center;font-size:16px}#levels,#go,#load,#keys,#foot,.goals{max-width:none}#keys,#foot{justify-content:center;text-align:center}}
 @media (max-height:690px) and (min-aspect-ratio:4/5){#menu .goals,#keys{display:none}#menu h1{font-size:76px}}
 @media (max-height:480px){#menu .goals,#keys{display:none}.box{padding:12px 18px}.box h2{font-size:26px}#bh{margin-bottom:4px}.up{padding:6px 0}.up div i{margin-top:3px}.up button{min-height:42px}#bankx{margin-top:6px}#menu{padding-top:10px;padding-bottom:10px}#menu h1{font-size:52px}#intro{margin:7px 0 9px;font-size:15px}.lv{min-height:52px;padding:5px 13px}#levels{margin-bottom:9px}#go{min-height:50px;font-size:23px}#load{margin-top:-50px;min-height:50px}#keys{margin-top:7px;font-size:13px}#foot{margin-top:4px}#end{padding:14px 18px;bottom:10px}#end h2{font-size:26px}#nums{margin:7px 0 3px}#tipbox{margin:7px 0 10px;padding:8px 13px}}
+@media (max-height:620px){#end,#bank{padding-bottom:0}#btns,#bankx{position:sticky;bottom:0;z-index:1}#btns{flex-wrap:nowrap;margin:0 -8px;padding:10px 8px 12px;background:#120d2a}#btns button{flex:1 1 0;padding:0 8px;font-size:15px}#bankx{margin:6px 0 10px;background:#2a1f56}}@media (max-height:480px){#end .goal:not(.ok){display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -50,8 +51,8 @@ button:hover{background:rgba(62,44,124,.88)}button:active{transform:translateY(1
 <div id="say" role="status"></div>
 <div class="card" id="menu"><h1>Dodge <br>the Debt</h1><p id="intro"></p><div id="levels"></div><button id="go" class="main">Run</button><div id="load"><span id="loadt">Loading</span><i><b id="bar"></b></i><button id="reload" hidden>Try again</button></div>
 <div id="foot"><button id="bankb">Bank: <span class="wallet">0</span> coins</button><button id="mute" aria-pressed="false">Sound on</button></div><div id="goals" class="goals"></div>
-<p id="keys">Phone: swipe to move, jump and slide. Computer: arrow keys. Hold a jump to hover.</p></div>
-<div class="card box" id="again"><h2>Keep running?</h2><p id="rt"></p><div id="rbtns"><button id="rad">Watch a video</button><button id="rcoins"></button><button id="rno">End the run</button></div></div>
+<p id="keys"></p></div>
+<div class="card box" id="again"><h2>Keep running?</h2><p id="rt"></p><div id="rbtns"><button id="rad">Watch an ad</button><button id="rcoins"></button><button id="rno">End the run</button></div></div>
 <div class="card box" id="bank"><div id="bh"><h2>Bank</h2><p><span class="wallet">0</span> coins</p></div><div id="shop"></div><button id="bankx">Done</button></div>
 <div class="card" id="end"><h2 id="et"></h2><div id="nums"><div><b id="es"></b>score</div><div><b id="ec"></b>coins banked</div><div><b id="ed"></b>level</div></div><p id="eb"></p><div id="goals2" class="goals"></div><div id="tipbox"><b>Money tip</b><span id="tip"></span></div><div id="btns"><button id="againb" class="main">Run again</button><button id="bank2">Bank: <span class="wallet">0</span></button><button id="menub">Menu</button></div></div>
 <div id="pz"><h2>Paused</h2><button id="resume" class="main">Keep running</button><button id="quit">Back to the menu</button></div>

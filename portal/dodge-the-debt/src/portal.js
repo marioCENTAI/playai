@@ -17,6 +17,7 @@ export const portal = {
   loading(on) { attempt(() => on ? sdk?.game.loadingStart() : sdk?.game.loadingStop()); },
   play(on) { if (on === playing) return; playing = on; attempt(() => on ? sdk?.game.gameplayStart() : sdk?.game.gameplayStop()); },
   cheer() { attempt(() => sdk?.game.happytime()); },
+  touch: undefined, level() { }, onPause() { },            // CrazyGames has nothing for these
   // calls back at once and again whenever the player changes the site's own mute switch
   onMute(f) { attempt(() => { if (!sdk) return; f(!!sdk.game.settings?.muteAudio); sdk.game.addSettingsChangeListener(s => f(!!s.muteAudio)); }); },
   // the first release on CrazyGames runs without ads, so the ad build is separate
