@@ -25,14 +25,19 @@ function note(n, t, d, type, v, dest, cut) { const o = c.createOscillator(), g =
 function sweep(a, b, d, type, v) { if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d); env(g, t, .006, v, d); o.connect(g).connect(fxg); o.start(t); o.stop(t + d + .1); }
 function hiss(d, f, v, f2, t = c?.currentTime, dest = fxg, type = 'bandpass') { if (!c) return; const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d); env(g, t, .008, v, d); s.connect(b).connect(g).connect(dest); s.start(t, Math.random()); s.stop(t + d + .1); }
 let bed; function air(name) { if (!c) return; bed?.stop(); const s = bed = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = name === 'sea' ? 300 : 5200; g.gain.value = name === 'sea' ? .22 : .035; s.connect(f).connect(g).connect(fxg); s.start(); }
+const MIN = [0, 7, 12, 15, 19, 15, 12, 7], MAJ = [0, 7, 12, 16, 19, 16, 12, 7], SKY = [0, 7, 14, 16, 19, 16, 14, 7], DEEP = [0, 7, 12, 15, 19, 22, 19, 12];
 const SONGS = {
-  city: { bpm: 116, roots: [45, 41, 48, 43], arp: [0, 7, 12, 15, 19, 15, 12, 7], arp2: [0, 7, 12, 16, 19, 16, 12, 7], drums: true, lead: 'sawtooth', cut: 1500 },
-  sea: { bpm: 100, roots: [50, 47, 43, 45], arp: [0, 7, 14, 16, 19, 16, 14, 7], arp2: [0, 7, 12, 15, 19, 22, 19, 12], drums: true, soft: true, lead: 'triangle', cut: 2200 },
+  city: { bpm: 116, roots: [45, 41, 48, 43], arp: MIN, arp2: MAJ, min: [0], drums: true, lead: 'sawtooth', cut: 1500 },
+  sea: { bpm: 100, roots: [50, 47, 43, 45], arp: DEEP, arp2: SKY, min: [1], drums: true, soft: true, lead: 'triangle', cut: 2200 },
+  volcano: { bpm: 126, roots: [40, 36, 43, 38], arp: MIN, arp2: MAJ, min: [0], drums: true, lead: 'sawtooth', cut: 1250 },
+  space: { bpm: 122, roots: [42, 38, 45, 40], arp: DEEP, arp2: SKY, min: [0], drums: true, lead: 'triangle', cut: 2600 },
+  desert: { bpm: 120, roots: [45, 46, 45, 43], arp: [0, 7, 12, 13, 19, 16, 13, 12], arp2: [0, 7, 12, 16, 19, 16, 13, 12], min: [0, 2], drums: true, lead: 'triangle', cut: 2000 },
+  ice: { bpm: 130, roots: [47, 43, 50, 45], arp: DEEP, arp2: SKY, min: [0], drums: true, lead: 'triangle', cut: 3000 },
 };
 function tick() {
   if (!song || !c || c.state !== 'running') { if (c) next = Math.max(next, c.currentTime + .05); return; } const s = 60 / song.bpm / 4; if (next < c.currentTime) next = c.currentTime + .02;
   while (next < c.currentTime + .2) {
-    const bar = step >> 4, b = step & 15, root = song.roots[(bar >> 1) % 4], minor = song === SONGS.city ? (bar >> 1) % 4 === 0 : (bar >> 1) % 4 === 1, arp = minor ? (song === SONGS.city ? song.arp : song.arp2) : (song === SONGS.city ? song.arp2 : song.arp);
+    const bar = step >> 4, b = step & 15, root = song.roots[(bar >> 1) % 4], minor = song.min.includes((bar >> 1) % 4), arp = minor ? song.arp : song.arp2;
     if (b % 2 === 0 || b % 8 === 3) note(root - 12 + (b === 14 ? 12 : 0), next, s * 1.7, 'sawtooth', song.soft ? .16 : .26, mus, song.soft ? 260 : 340);
     if (bar > 1 || song.soft) note(root + 12 + arp[b % 8], next, s * 2.2, song.lead, song.soft ? .13 : .06, mus, song.cut);
     if (b === 0) [0, arp[3], 7, 12].forEach(n => note(root + 12 + n, next, s * 15, 'triangle', .055, mus, 1200));

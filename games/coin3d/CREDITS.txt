@@ -3,6 +3,7 @@ Coin Dash in 3D: where things come from
 Models, light, characters, shops, sounds and game code: made for PlayAI.
 Brick, concrete and plaster surfaces: Poly Haven (polyhaven.com), CC0, free for any use.
 Rock surfaces: Poly Haven (polyhaven.com), CC0.
+Sand, stone slab and bark surfaces: Poly Haven (polyhaven.com), CC0.
 Letters on the neon signs: Inter (SIL Open Font License 1.1).
 3D engine: three.js, MIT License, copyright 2010-2025 three.js authors.
 Page fonts: Lilita One and DM Sans, SIL Open Font License 1.1.

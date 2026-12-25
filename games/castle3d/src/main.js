@@ -5,6 +5,7 @@ import {
   DoubleSide, FrontSide, BackSide, CylinderGeometry, Raycaster, Box3, CanvasTexture, Sphere, MathUtils,
 } from 'three';
 import { ROOMS } from './rooms.js';
+import { PUZZLES } from './puzzles.js';
 
 const BASE = new URL('castle3d/', document.baseURI).href;
 const $ = id => document.getElementById(id);
@@ -68,7 +69,7 @@ const U = {
   fire: { value: new Vector3() },
   moon: { value: new Vector3(1, 0.64, -0.24).normalize() }, win: { value: [0, 0, 0, 0].map(() => new Vector3()) },
 };
-const NSRC = 6; U.lamp = { value: new Vector4(0, 0, 0, 0) };
+const NSRC = 6; U.lamp = { value: new Vector4(0, 0, 0, 0) }; U.night = { value: new Color(1, 1, 1) };
 const VS = `
 attribute vec2 uvl; attribute vec3 tint;
 varying vec2 vUv; varying vec2 vL; varying vec3 vP; varying vec3 vN; varying vec3 vC;
@@ -222,7 +223,7 @@ function build(room, { buf, lm }) {
   if (room.id === 'hall') { makeSky(18, [-19.6, 7.4]); makeShafts(S.win.map(y => ({ x: S.W + .1, z: -y, w: .56, y0: 1.3, top: u => 2.75 + Math.sqrt(Math.max(0, 1.24 ** 2 - (Math.abs(u * .6) + .62) ** 2)) })), 1); makeWayOut(0, 1.7, -11.5, 2.6, 3.4); }
   if (room.id === 'dungeon') { makeSky(-18, [.45, 10.7]); makeShafts([{ x: -S.W - .1, z: -S.wy, w: .38, y0: 1.08, top: u => 1.86 - .22 * u * u }], 1.6); makeWayOut(0, 4.3, -9.4, 2.2, 2.6); makeEyes(); }
   if (room.id === 'tower') makeStorm();
-  sparks = null;
+  sparks = null; makeTwinkles();
 }
 
 const NOISE = `float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -270,20 +271,20 @@ function makeFire() {
   halo.position.copy(Y(x + .34, y, .62)); halo.rotation.y = Math.PI / 2; halo.renderOrder = 6; fireMesh.add(halo); world.add(fireMesh);
 }
 function makeSky(x, moon) {
-  const m = new Mesh(new PlaneGeometry(60, 30), new ShaderMaterial({ uniforms: { time: U.time, mo0: { value: new Vector2(...moon) } }, vertexShader: PLAIN, fragmentShader: NOISE + `varying vec2 vUv; varying vec3 vP; uniform float time; uniform vec2 mo0; void main(){
+  const m = new Mesh(new PlaneGeometry(60, 30), new ShaderMaterial({ uniforms: { time: U.time, night: U.night, mo0: { value: new Vector2(...moon) } }, vertexShader: PLAIN, fragmentShader: NOISE + `varying vec2 vUv; varying vec3 vP; uniform float time; uniform vec2 mo0; uniform vec3 night; void main(){
     vec2 p=vec2(vP.z,vP.y); vec3 c=mix(vec3(.030,.055,.12),vec3(.006,.011,.03),smoothstep(0.,14.,p.y));
     vec2 mo=p-mo0; float d=length(mo); float disc=smoothstep(1.02,.97,d); float cr=fbm(mo*1.6+4.)*.6+.55;
     float cl=fbm(p*vec2(.22,.5)+vec2(time*.02,0.)); float cloud=smoothstep(.42,.8,cl);
     c+=vec3(.55,.68,.95)*(exp(-d*.55)*.32+exp(-d*1.6)*.35)*(1.-cloud*.4); c+=vec3(.16,.20,.30)*cloud*exp(-d*.22)*.8;
     float s=step(.9965,h1(floor(p*9.)))*step(3.,d)*smoothstep(.22,.05,length(fract(p*9.)-.5)); c+=vec3(.6,.7,.9)*s*(1.-cloud)*.7; c=mix(c,vec3(1.5,1.5,1.35)*cr*1.35,disc*(1.-cloud*.55));
-    float hill=1.3+fbm(vec2(p.x*.35,2.))*2.4+fbm(vec2(p.x*3.,5.))*.55; c=mix(c,vec3(.004,.007,.014),smoothstep(hill+.06,hill-.06,p.y)); gl_FragColor=vec4(c,1.);${END}}` }));
+    float hill=1.3+fbm(vec2(p.x*.35,2.))*2.4+fbm(vec2(p.x*3.,5.))*.55; c=mix(c,vec3(.004,.007,.014),smoothstep(hill+.06,hill-.06,p.y)); gl_FragColor=vec4(c*night,1.);${END}}` }));
   m.position.set(x, 9, 0); m.rotation.y = -Math.PI / 2 * Math.sign(x); world.add(m);
 }
 function makeShafts(wins, power) {
   const shafts = new Group(); const dir = U.moon.value.clone().negate(); const n = 9;
   const mat = fx(`attribute float edge; varying vec3 vP; varying vec2 vUv; varying float vE; void main(){ vUv=uv; vE=edge; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    `varying vec3 vP; varying vec2 vUv; varying float vE; uniform float time, pw; void main(){ float a=smoothstep(0.,.12,vUv.x)*pow(1.-vUv.x,.8)*smoothstep(0.,.16,vUv.y)*smoothstep(1.,.84,vUv.y);
-      float n=.55+.9*fbm(vP.xy*1.1+vec2(time*.05,time*.03)+vP.z); vec3 V=normalize(cameraPosition-vP); a*=vE*n*smoothstep(.15,1.,length(cameraPosition-vP)); gl_FragColor=vec4(vec3(.36,.55,1.)*a*.0105*pw,1.);${END}}`, { pw: { value: power } }, { side: DoubleSide });
+    `varying vec3 vP; varying vec2 vUv; varying float vE; uniform float time, pw; uniform vec3 night; void main(){ float a=smoothstep(0.,.12,vUv.x)*pow(1.-vUv.x,.8)*smoothstep(0.,.16,vUv.y)*smoothstep(1.,.84,vUv.y);
+      float n=.55+.9*fbm(vP.xy*1.1+vec2(time*.05,time*.03)+vP.z); vec3 V=normalize(cameraPosition-vP); a*=vE*n*smoothstep(.15,1.,length(cameraPosition-vP)); gl_FragColor=vec4(vec3(.36,.55,1.)*night*a*.0105*pw,1.);${END}}`, { pw: { value: power }, night: U.night }, { side: DoubleSide });
   for (const w of wins) for (let i = 0; i < n; i++) {
     const u = (i + .5) / n * 2 - 1, z = w.z + u * w.w, top = w.top(u), x0 = w.x;
     const P = [], L = t => dir.clone().multiplyScalar(t);
@@ -364,6 +365,13 @@ function makeMotes() {       // violet sparks rising from the spellbook
   motes = DOTS(70, `varying float vA; varying vec3 vC; uniform float time, px, k; uniform vec3 at; void main(){ vec3 r=position; float l=fract(r.x+time*(.10+.10*r.y)); float a=r.z*6.283+l*3.+time*.3; float q=(.06+.20*r.y)*(.5+l);
     vec3 p=at+vec3(cos(a)*q,l*(.55+.5*r.z)*(1.+k),sin(a)*q); vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; gl_PointSize=min(px*.022*(.4+r.y)/-v.z,px*.03); vA=sin(l*3.1416)*(.45+k); vC=mix(vec3(.45,.22,1.),vec3(.85,.65,1.),r.y); }`, { at: { value: Y(...S.book) }, k: { value: 0 } });
 }
+let twinkles = [];
+function makeTwinkles() {    // a small star in front of everything that hides a puzzle
+  twinkles = Object.keys(ROOM.views).map((k, i) => {
+    const P = ROOM.views[k], m = new Mesh(new PlaneGeometry(.34, .34), fx(PLAIN, `varying vec2 vUv; uniform float time, k; void main(){ vec2 q=abs(vUv-.5)*2.; float d=length(q); float s=.012/(q.x*q.y*9.+.012)*pow(max(1.-d,0.),2.)+pow(max(1.-d,0.),7.)*1.2; gl_FragColor=vec4(vec3(1.,.86,.55)*s*k*1.5,1.);${END}}`, { k: { value: 0 } }));
+    m.position.set(...P.at).addScaledVector(new Vector3(...P.from).normalize(), P.star ?? .42); m.renderOrder = 9; m.userData = { k, i }; m.visible = false; world.add(m); return m;
+  });
+}
 let sparks = null;
 const burst3 = (at, col) => { if (!sparks) sparks = DOTS(90, `varying float vA; varying vec3 vC; uniform float px, age; uniform vec3 at, col; void main(){ vec3 r=position; float a=r.x*6.283, l=age/(.9+r.y); vec3 d=vec3(cos(a)*sqrt(1.-r.z*r.z*.8),r.z*1.5,sin(a)); vec3 p=at+d*(.15+.62*r.y)*(1.-exp(-age*2.6))+vec3(0.,-.32*age*age,0.);
     vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; gl_PointSize=min(px*.03*(.4+r.y)/max(-v.z,.1),px*.04); vA=max(1.-l,0.)*(.6+.4*sin(age*30.+r.x*40.))*step(age,3.); vC=mix(col,vec3(1.,.95,.8),r.z*.6); }`, { at: { value: new Vector3() }, col: { value: new Color() }, age: { value: 9 } }); const u = sparks.material.uniforms; u.at.value.set(...at); u.col.value.set(...col); u.age.value = 0; };
@@ -408,8 +416,20 @@ snd.step = () => { snd.burst(.12, 180, .8, 1, 90); snd.burst(.05, 1500, .08); };
 snd.creak = () => { const c = snd.c; if (!c) return; const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 6; for (let i = 0; i < 26; i++) o.frequency.setValueAtTime(46 + Math.random() * 30 + i * 1.2, t + i * .1); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.22, t + .3); g.gain.linearRampToValueAtTime(.12, t + 2); g.gain.linearRampToValueAtTime(.0001, t + 2.8); o.connect(f).connect(g).connect(snd.out); o.start(t); o.stop(t + 3); snd.burst(.5, 90, 2.4, 1, 50); };
 
 // ---------------------------------------------------------------- game
-const TIME = 600, HINTS = 3, PENALTY = 30;
-const G = { on: false, room: 0, solved: new Set(), focus: null, puzzles: {}, hintsLeft: HINTS, hints: 0, score: 0, roomScore: 0, left: TIME, used: 0, over: false, open: 0, typed: '' };
+const TIME = 600, PENALTY = 30;
+// A night is one trip through the castle. Every night has more puzzles, harder ones, and its own light.
+const NIGHTS = [
+  { name: 'The First Night', n: 4, hints: 3, slip: 0, R: 1, G: 1, tint: [1, 1, 1], sky: [1, 1, 1], text: 'Solve the puzzles, collect the numbers and open the door.' },
+  { name: 'The Cold Night', n: 5, hints: 3, slip: 10, R: .70, G: 1.7, tint: [.80, 1.0, 1.05], sky: [.8, 1.1, 1.25], text: 'The candles burn low and the puzzles are harder. A wrong answer costs 10 seconds.' },
+  { name: 'The Red Moon', n: 6, hints: 2, slip: 20, R: .72, G: 1.7, tint: [2.3, .30, .16], sky: [1.7, .42, .26], text: 'Six hard puzzles in every room. A wrong answer costs 20 seconds. The sparkles only show when you are close.' },
+  { name: 'The Green Fog', n: 6, hints: 2, slip: 20, R: .62, G: 1.7, tint: [.65, 1.35, .42], sky: [.6, 1.5, .55], text: 'The hardest puzzles so far, and only a little light.' },
+  { name: 'The Violet Hour', n: 7, hints: 2, slip: 30, R: .58, G: 1.7, tint: [1.6, .50, 1.15], sky: [1.35, .6, 1.4], text: 'Seven puzzles in every room. A wrong answer costs 30 seconds.' },
+  { name: 'The Last Night', n: 7, hints: 1, slip: 30, R: .40, G: 2.0, tint: [.75, .95, 1.1], sky: [.7, .9, 1.3], text: 'Seven puzzles, one hint, and almost no candles. Good luck.' },
+];
+const FREE = 3, SIGNS = ['Moon', 'Key', 'Star', 'Crown', 'Bell', 'Rose', 'Skull'];
+const store = { get() { try { return { open: 1, best: [], seen: [], ...JSON.parse(localStorage.getItem('playai_castle_3d') || '{}') }; } catch { return { open: 1, best: [], seen: [] }; } }, set(v) { try { localStorage.setItem('playai_castle_3d', JSON.stringify({ ...store.get(), ...v })); } catch {} } };
+const nights = () => tower?.nights ? NIGHTS.length : FREE;
+const G = { on: false, room: 0, solved: new Set(), focus: null, puzzles: {}, night: 1, found: [], order: [], hintsLeft: 3, hints: 0, score: 0, roomScore: 0, left: TIME, used: 0, over: false, open: 0, typed: '' };
 const eye = new Vector3(.35, 1.62, 3.75), look = { yaw: 0.05, pitch: -.02 }, cam = { p: eye.clone(), yaw: .05, pitch: -.02, shift: 0, shiftX: 0 };
 let walkTo = null, fly = null;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -417,8 +437,8 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 const PRAISE = ['Boo-rilliant!', 'Spook-tacular!', 'Fang-tastic!', 'Creepy clever!'];
 const COLOUR = { hall: [1, .6, .2], dungeon: [1, .7, .25], tower: [.6, .35, 1] };
 let sayTimer = 0;
-const say = (t, happy) => { $('say').textContent = t; $('say').classList.remove('pop', 'gone'); void $('say').offsetWidth; $('say').classList.add('pop'); clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').classList.add('gone'), 9000); if (boo && happy) boo.userData.joy = 1; };
-const hud = () => { $('room').textContent = ROOM.name; $('count').textContent = `${G.solved.size} of 3 solved`; $('score').textContent = `${G.score} points`; $('clock').textContent = mmss(Math.ceil(G.left)); $('clock').classList.toggle('low', G.left <= 60); $('hint').textContent = G.hintsLeft ? `Hint (${G.hintsLeft} left)` : 'No hints left'; };
+const say = (t, happy) => { $('say').textContent = t.replace('{n}', ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][G.order.length]); $('say').classList.remove('pop', 'gone'); void $('say').offsetWidth; $('say').classList.add('pop'); clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').classList.add('gone'), 9000); if (boo && happy) boo.userData.joy = 1; };
+const hud = () => { $('room').textContent = ROOM.name; $('count').textContent = `Night ${G.night} · ${G.found.length} of ${G.order.length} numbers`; $('found').textContent = G.found.map(f => `${f.sign} ${f.digit}`).join('   '); $('found').hidden = !G.found.length; $('score').textContent = `${G.score} points`; $('clock').textContent = mmss(Math.ceil(G.left)); $('clock').classList.toggle('low', G.left <= 60); $('hint').textContent = G.hintsLeft ? `Hint (${G.hintsLeft} left)` : 'No hints left'; };
 const inside = (x, z) => ROOM.radius ? Math.hypot(x, z) < ROOM.radius : Math.abs(x) < ROOM.bounds[0] && z < ROOM.bounds[1];
 const free = (x, z) => { if (z < ROOM.doorZ) return G.open > .9 && Math.abs(x) < ROOM.halfDoor && z > ROOM.depth; if (!inside(x, z) && !(z < 0 && Math.abs(x) < ROOM.halfDoor)) return false; const r = .27; return !ROOM.solid.some(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r); };
 function settle(x, z) { for (let r = 0; r < 4; r += .12) for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, X = x + Math.sin(a) * r, Z = z + Math.cos(a) * r; if (Z > ROOM.doorZ && free(X, Z)) return eye.set(X, 1.62, Z); } return eye.set(ROOM.start[0], 1.62, ROOM.start[1]); }
@@ -439,40 +459,64 @@ function button(parent, text, fn, cls = '') { const e = document.createElement('
 function makeEntry(P) {
   const b = $('pbody'), digits = /^\d+$/.test(P.answer); b.innerHTML = ''; b.className = digits ? 'pad' : 'tiles'; entry = null;
   if (P.tap) { b.className = 'none'; return; }
+  if (P.kind === 'lights') { b.className = 'pad three'; ['Left', 'Middle', 'Right'].forEach((t, i) => button(b, t, () => tapLight(i))); const row = document.createElement('div'); row.className = 'send'; b.appendChild(row); button(row, 'Watch again', () => showLights(P)); entry = { key: k => '123'.includes(k) && k.length === 1 ? (tapLight(+k - 1), true) : false }; return showLights(P, 1.5); }
   const out = document.createElement('output'); b.appendChild(out);
-  const max = digits ? 4 : 12, used = []; let typed = '', tiles = [];
+  const max = digits ? 7 : 12, used = []; let typed = '', tiles = [];
   const show = () => { out.textContent = typed ? (digits ? typed : typed.toUpperCase()) : digits ? 'Your number' : 'Your word'; out.classList.toggle('empty', !typed); tiles.forEach((t, i) => t.disabled = used.includes(i)); };
   const add = (c, i = -1) => { if (typed.length >= max) return; typed += c; used.push(i); snd.tone(300 + 26 * (c.charCodeAt(0) % 24), 0, .15, .06); $('pmsg').textContent = ''; show(); };
   const del = () => { typed = typed.slice(0, -1); used.pop(); show(); };
   const reset = () => { typed = ''; used.length = 0; show(); };
-  const ok = () => { if (!typed) return; const a = clean(typed); if ([P.answer, ...(P.also || [])].map(clean).includes(a)) solve(P.object); else { wrong(pick(['Not quite. Try again!', 'That is not it. Look at the clue again.', 'Hmm, no. Take your time.'])); reset(); } };
+  const ok = () => { if (!typed) return; const a = clean(typed); if ([P.answer, ...(P.also || [])].map(clean).includes(a)) solve(P.object); else { slip(pick(['Not quite. Try again!', 'That is not it. Look at the clue again.', 'Hmm, no. Take your time.'])); reset(); } };
   if (digits) for (const k of '1234567890') button(b, k, () => add(k));
   else {
-    const letters = [...clean(P.answer)]; if (!P.exact && !P.show) while (letters.length < Math.min(12, Math.max(8, letters.length + 2))) letters.push(pick([...'aeiorstnlmcdhpu']));
+    const letters = [...clean(P.answer)]; if (!P.exact && P.id !== 'mirror') while (letters.length < Math.min(12, Math.max(G.night > 1 ? 12 : 8, letters.length + 2))) letters.push(pick([...'aeiorstnlmcdhpu']));
     do { for (let i = letters.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [letters[i], letters[j]] = [letters[j], letters[i]]; } } while (letters.join('') === clean(P.answer));
     tiles = letters.map((c, i) => button(b, c.toUpperCase(), () => add(c, i)));
   }
-  const row = document.createElement('div'); row.className = 'send'; b.appendChild(row); button(row, 'Delete', del); button(row, 'OK', ok, 'main'); show();
+  const row = document.createElement('div'); row.className = 'send'; b.appendChild(row); if (P.kind === 'blinks') button(row, 'Watch again', () => { snd.rattle(3); G.blink = { t: -.5, P }; }); button(row, 'Delete', del); button(row, 'OK', ok, 'main'); show(); if (P.kind === 'blinks') G.blink = { t: -1.8, P };
   entry = { key(k) { if (k === 'enter') ok(); else if (k === 'backspace') del(); else if (digits ? /^\d$/.test(k) : /^[a-z]$/.test(k)) { const i = tiles.findIndex((t, j) => !used.includes(j) && t.textContent.toLowerCase() === k); add(k, i); } else return false; return true; } };
 }
+// ---- the two puzzles you watch: flames that light up in a row, and a skull that blinks numbers
+function showLights(P, wait = .3) { G.lights = { P, t: -wait, i: -1, at: 0, on: true }; $('pmsg').textContent = 'Watch the candles…'; }
+function flame(i) { G.flash = { i, t: 0 }; snd.tone([392, 494, 587][i], 0, .5, .14); snd.tone([784, 988, 1174][i], 0, .3, .03); }
+function tapLight(i) {
+  const L = G.lights; if (!L || L.on || L.done) return; flame(i);
+  if (L.P.list[L.at] !== i) { slip('That was a different candle. Watch again.'); return showLights(L.P, 1.4); }
+  L.at++; $('pmsg').textContent = `${L.at} of ${L.P.n}`; if (L.at === L.P.n) { L.done = true; solve('candles'); }
+}
+function watchers(dt) {
+  const a = flames?.geometry.attributes.is, L = G.lights;
+  if (L && G.focus === 'candles' && L.on) { L.t += dt; const i = Math.floor(L.t / .72); if (i !== L.i && i >= 0) { L.i = i; if (i < L.P.n) flame(L.P.list[i]); else { L.on = false; L.at = 0; $('pmsg').textContent = 'Your turn. Tap the candles.'; } } }
+  if (G.flash && a) { const f = G.flash; f.t += dt; const k = G.solved.has('candles') ? 1 : 0; for (const i of [0, 1, 2]) a.setY(FL[i], Math.max(k, i === f.i ? clamp(1.6 - f.t * 3.4, 0, 1) : 0)); a.needsUpdate = true; if (f.t > .6) G.flash = null; }
+  const B = G.blink; G.lid = null;
+  if (B && G.focus === 'skeleton') { B.t += dt; let t = B.t; G.lid = 0; if (t >= 0) { let over = true; for (const c of B.P.answer) { const len = +c * .55 + 1.25; if (t < len) { const q = t / .55, n = Math.floor(q); if (n < +c) { G.lid = q - n < .55 ? 1 : 0; if (n !== B.n) { B.n = n; snd.burst(.05, 2600, .35, 6); } } else B.n = -1; over = false; break; } t -= len; } if (over) { G.blink = null; $('pmsg').textContent = 'That was the whole code.'; } } }
+}
+let pushed = {}, FL = [0, 1, 2];                  // the three candles from left to right
+function slip(t) { const s = NIGHTS[G.night - 1].slip; if (s) { G.left = Math.max(1, G.left - s); t += ` −${s} seconds.`; hud(); } wrong(t); }
+const puzzle = o => o === 'door' ? G.lock : G.puzzles[o];
 function focus(object) {
   if (G.solved.has(object)) return say('You already solved that one. Well done!');
-  const P = G.puzzles[object]; G.focus = object; walkTo = null; flyTo(viewFor(object)); boo.userData.to.set(...ROOM.views[object].boo);
-  $('ptitle').textContent = P.name.replace(/^[^A-Za-z]+/, ''); $('pask').textContent = P.ask || P.desc; $('pshow').textContent = P.show || ''; $('pmsg').textContent = ''; $('hint').disabled = !G.hintsLeft; G.h = 0; makeEntry(P); $('panel').scrollTop = 0; hud();
-  if (object === 'raven') snd.caw(); if (object === 'skeleton') snd.rattle(5); if (object === 'chains') snd.rattle(8);
+  const P = puzzle(object); G.focus = object; walkTo = null; flyTo(viewFor(object)); boo.userData.to.set(...ROOM.views[object].boo); G.lights = G.blink = null; G.step = 0; pushed = {};
+  $('ptitle').textContent = P.name.replace(/^[^A-Za-z]+/, ''); $('pask').textContent = P.ask || P.desc; $('pshow').textContent = P.show || ''; $('pshow').classList.toggle('small', object === 'door'); $('pmsg').textContent = ''; $('hint').disabled = !G.hintsLeft; P.h ||= 0; makeEntry(P); $('panel').scrollTop = 0; hud();
+  if (object === 'raven') snd.caw(); if (object === 'skeleton') snd.rattle(5); if (object === 'chains' || object === 'cage') snd.rattle(8); if (object === 'door') snd.burst(.25, 120, 1.6, 1, 70);
   document.body.classList.add('focus');
 }
 function leave(back = true) {
-  if (!G.focus) return; G.focus = null; entry = null; document.body.classList.remove('focus'); document.activeElement?.blur?.();
+  if (!G.focus) return; G.focus = null; entry = null; G.lights = G.blink = null; document.body.classList.remove('focus'); document.activeElement?.blur?.();
   settle(cam.p.x, cam.p.z); if (back) flyTo({ p: eye, yaw: cam.yaw, pitch: clamp(cam.pitch, -.12, .12) }, .9);
 }
 function wrong(t) { snd.bad(); $('pmsg').textContent = t; $('panel').classList.remove('shake'); void $('panel').offsetWidth; $('panel').classList.add('shake'); }
 function solve(object) {
-  if (G.solved.has(object)) return; const P = G.puzzles[object], at = [...ROOM.views[object].at]; G.solved.add(object); G.score += P.points; snd.win(); hud(); G.anim = { p: object, t: 0, tap: P.tap }; entry = null;
-  $('pmsg').textContent = `Correct! +${P.points} points`; $('hint').disabled = true; $('pbody').querySelectorAll('button').forEach(b => b.disabled = true); boo.userData.joy = 1; burst3(at, COLOUR[ROOM.id]);
+  if (G.solved.has(object)) return; const P = puzzle(object), at = [...ROOM.views[object].at], lock = object === 'door', round = G.round; G.solved.add(object); G.score += P.points; snd.win(); entry = null;
+  const f = lock ? null : G.order[G.found.length]; if (f) G.found.push(f); hud(); G.anim = { p: object, t: 0, tap: P.tap };
+  $('pmsg').textContent = lock ? `The lock clicks open! +${P.points} points` : `Correct! +${P.points} points. You found a number: ${f.sign} ${f.digit}`; $('hint').disabled = true; $('pbody').querySelectorAll('button').forEach(b => b.disabled = true); boo.userData.joy = 1; burst3(at, COLOUR[ROOM.id]);
   if (object === 'chains') snd.rattle(16); if (object === 'raven') snd.caw(); if (object === 'telescope') strike(1);
-  const left = 3 - G.solved.size, line = left ? `${pick(PRAISE)} ${left === 1 ? 'One puzzle' : 'Two puzzles'} left.` : ROOM.last, round = G.round;
-  setTimeout(() => { if (G.round !== round) return; leave(!!left); say(line, true); if (!left) openDoor(); }, TEST ? 0 : 1700);
+  const left = G.order.length - G.found.length;
+  setTimeout(() => {
+    if (G.round !== round) return; leave(!lock && !!left); if (lock) { say(ROOM.last, true); return openDoor(); }
+    if (left) return say(`${pick(PRAISE)} ${left === 1 ? 'One number is' : `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six'][left]} numbers are`} still missing.`, true);
+    say(`That’s every number! Now for the lock on the ${gate ? 'gate' : 'door'}.`, true); setTimeout(() => G.round === round && !G.focus && !G.over && focus('door'), TEST ? 0 : 1500);
+  }, TEST ? 0 : 2100);
 }
 function openDoor() {
   const round = G.round; settle(0, ROOM.doorZ + 4.2);
@@ -487,38 +531,67 @@ let tower = null;                    // the Pro room's puzzles, once the account
 const last = () => tower ? 2 : 1;
 function next(s, bonus) { G.score += bonus; enter(G.room + 1, `${ROOM.name}: out in ${mmss(s)}. Time bonus +${bonus} points.`); }
 function finish(bonus) {
-  G.score += bonus; hud(); $('etitle').textContent = tower ? 'You escaped the castle!' : 'You escaped the Dungeon!'; $('time').textContent = mmss(G.used); $('total').textContent = G.score; $('used').textContent = G.hints; $('pro').hidden = !!tower; document.body.classList.add('won'); snd.win();
+  G.score += bonus; hud(); const n = G.night, more = n < nights(), s = store.get(), best = [...s.best], old = best[n] || 0; best[n] = Math.max(old, G.score); store.set({ best, open: Math.max(s.open, Math.min(n + 1, nights())) }); paintNights();
+  $('etitle').textContent = more ? `You escaped night ${n}!` : 'You escaped the castle!'; $('time').textContent = mmss(G.used); $('total').textContent = G.score; $('used').textContent = G.hints; $('rec').textContent = old && G.score > old ? ' That is your new best score!' : '';
+  $('more').textContent = more ? `But the castle isn’t finished with you. Night ${n + 1}: ${NIGHTS[n].name}. ${NIGHTS[n].text}` : tower ? 'You made it through every night. Boo is speechless!' : 'You made it through all three nights. Boo is speechless! The Dark Tower and three even harder nights will come later, with PlayAI Pro.';
+  $('nextn').hidden = !more; $('nextn').textContent = `Start night ${n + 1}`; $('again').textContent = more ? `Play night ${n} again` : 'Play this night again'; $('again').classList.toggle('main', !more); document.body.classList.add('won'); snd.win();
 }
 function hint() {
-  const P = G.puzzles[G.focus]; if (!P || !G.hintsLeft) return; const n = P.hints.length; $('pmsg').textContent = 'Boo: ' + P.hints[Math.min(G.h, n - 1)]; G.h++; G.hintsLeft--; G.hints++; G.score = Math.max(0, G.score - PENALTY); hud(); $('hint').disabled = !G.hintsLeft || G.h >= n;
+  const P = puzzle(G.focus); if (!P || !G.hintsLeft) return; const n = P.hints.length; $('pmsg').textContent = 'Boo: ' + P.hints[Math.min(P.h, n - 1)]; P.h++; G.hintsLeft--; G.hints++; G.score = Math.max(0, G.score - PENALTY); hud(); $('hint').disabled = !G.hintsLeft || P.h >= n;
 }
 
 // ---- moving between rooms
 function reset(room) {
-  G.round = (G.round || 0) + 1; G.solved.clear(); G.focus = null; G.anim = G.nudge = null; G.open = 0; G.opening = false; G.over = false; G.hintsLeft = HINTS; G.left = TIME; G.roomScore = G.score; walkTo = fly = null; entry = null; keys.clear();
-  const pool = room.pro ? tower?.puzzlePool || [] : room.pool; G.puzzles = {}; for (const o in room.views) { const c = pool.filter(p => p.object === o); if (c.length) G.puzzles[o] = pick(c); }
+  G.round = (G.round || 0) + 1; G.solved.clear(); G.focus = null; G.anim = G.nudge = null; G.open = 0; G.opening = false; G.over = false; const N = NIGHTS[G.night - 1]; G.hintsLeft = N.hints; G.flash = G.blink = G.lights = null; pushed = {}; G.roomHints = G.hints; G.roomUsed = G.used; G.left = TIME; G.roomScore = G.score; walkTo = fly = null; entry = null; keys.clear();
+  choose(room, N.n); makeLock();
   const [x, z, yaw] = room.start; eye.set(x, 1.62, z); cam.p.set(x, 1.62, z + .5); cam.yaw = look.yaw = yaw; cam.pitch = look.pitch = -.02; cam.shift = cam.shiftX = 0; document.body.classList.remove('focus', 'leaving', 'late', 'won');
 }
+// picks which things hide a puzzle tonight, and a puzzle for each that this player has not had lately
+function choose(room, n) {
+  const level = Math.min(G.night, 4), seen = store.get().seen, own = PUZZLES[room.id] || {}, extra = tower?.nights?.[room.id] || [];
+  const all = [...(room.pool || []), ...(room.pro ? tower?.puzzlePool || [] : [])].map(p => ({ level: 1, ...p })).concat(extra), key = p => `${room.id}/${p.object}/${p.name}`;
+  const ready = o => { for (let l = level; l > 0; l--) { const c = [...(own[o]?.[l - 1] || []).map(f => ({ object: o, level: l, ...f() })), ...all.filter(p => p.object === o && p.level === l)]; if (c.length) { const fresh = c.filter(p => !seen.includes(key(p))); return pick(fresh.length ? fresh : c); } } };
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, things = Object.keys(room.views).filter(o => o !== 'door'), list = [...things.slice(0, 3), ...mix(things.slice(3))].slice(0, n);
+  G.puzzles = {}; for (const o of list) { const p = ready(o); if (!p) continue; const P = G.puzzles[o] = { ...p, points: p.points ? p.points : 150 + 50 * p.level, h: 0 }; seen.push(key(P));
+    if (P.kind === 'lights') P.list = Array.from({ length: P.n }, () => Math.floor(Math.random() * 3)); if (P.kind === 'blinks') P.answer = Array.from({ length: P.n }, () => 1 + Math.floor(Math.random() * 5)).join(''); }
+  store.set({ seen: seen.slice(-90) });
+  const digits = mix([1, 2, 3, 4, 5, 6, 7, 8, 9]), signs = mix([...SIGNS]); G.order = Object.keys(G.puzzles).map((_, i) => ({ sign: signs[i], digit: digits[i] })); G.found = [];
+}
+// the lock on the door: all the numbers you found, in an order that gets harder to work out every night
+function makeLock() {
+  const o = G.order, d = o.map(f => f.digit).sort((a, b) => a - b), odd = d.filter(x => x % 2), even = d.filter(x => !(x % 2)), L = { name: gate ? 'The lock on the gate' : 'The lock on the door', object: 'door', points: 150 + 100 * G.night, h: 0 };
+  L.show = o.map(f => `${f.sign} ${f.digit}`).join('   ');
+  if (G.night === 1) { const q = [...o]; do q.sort(() => Math.random() - .5); while (q.every((f, i) => f === o[i])); L.ask = `A sign on the lock says: ${q.map(f => f.sign.toLowerCase()).join(', ')}. Enter your numbers in that order.`; L.answer = q.map(f => f.digit).join(''); L.hints = [`Start with the ${q[0].sign.toLowerCase()}. Its number is ${q[0].digit}.`, `Then comes the ${q[1].sign.toLowerCase()}, number ${q[1].digit}.`, `The code is ${L.answer}.`]; }
+  else if (G.night === 2) { const up = Math.random() < .5; L.ask = up ? 'A sign on the lock says: “Climb the stairs, from the lowest number to the highest.”' : 'A sign on the lock says: “Go down to the cellar, from the highest number to the lowest.”'; L.answer = (up ? d : [...d].reverse()).join(''); L.hints = ['Forget the pictures. Only the numbers matter.', `The first number is ${L.answer[0]}.`, `The code is ${L.answer}.`]; }
+  else if (G.night === 3) { const f = Math.random() < .5; L.ask = `A sign on the lock says: “${f ? 'Odd' : 'Even'} numbers first, going up. Then the ${f ? 'even' : 'odd'} numbers, going down.”`; L.answer = (f ? [...odd, ...even.reverse()] : [...even, ...odd.reverse()]).join(''); L.hints = ['Odd numbers are 1, 3, 5, 7 and 9. Even numbers are 2, 4, 6 and 8.', `The first number is ${L.answer[0]} and the last one is ${L.answer.at(-1)}.`, `The code is ${L.answer}.`]; }
+  else { const k = G.night === 4 ? 1 : G.night === 5 ? 2 : 3, up = G.night !== 5, m = d.map(x => (x + k) % 10), a = m.filter(x => x % 2).sort((x, y) => x - y), b = m.filter(x => !(x % 2)).sort((x, y) => x - y); L.ask = `A sign on the lock says: “Add ${k} to every number and keep only the last digit. Then the ${up ? 'odd' : 'even'} ones going up, and the ${up ? 'even' : 'odd'} ones going down.”`; L.answer = (up ? [...a, ...b.reverse()] : [...b, ...a.reverse()]).join(''); L.hints = [`Add ${k} first: ${o.map(f => `${f.digit} becomes ${(f.digit + k) % 10}`).join(', ')}.`, `The first number is ${L.answer[0]} and the last one is ${L.answer.at(-1)}.`, `The code is ${L.answer}.`]; }
+  G.lock = L; if (ROOM?.id === 'hall' && S) FL = [0, 1, 2].sort((a, b) => S.flames[a][0] - S.flames[b][0]);
+}
 async function enter(i, news = '') {
-  const room = ROOMS[i]; G.on = false; $('fnews').textContent = news; $('fname').textContent = room.name; $('fintro').textContent = room.intro; $('fgo').hidden = true; document.body.classList.add('swap'); const wait = ms => TEST ? 0 : new Promise(r => setTimeout(r, ms));
+  const room = ROOMS[i]; G.on = false; $('fnews').textContent = news; $('fname').textContent = room.name; $('fintro').textContent = i === 0 && G.night > 1 ? NIGHTS[G.night - 1].text : room.intro; if (i === 0 && !news) $('fnews').textContent = `Night ${G.night}: ${NIGHTS[G.night - 1].name}`; $('fgo').hidden = true; document.body.classList.add('swap'); const wait = ms => TEST ? 0 : new Promise(r => setTimeout(r, ms));
   try {
-    const [data] = await Promise.all([load(room), wait(news ? 3600 : 1900)]);
-    G.room = i; build(room, data); reset(room); resize(); renderer.compile(scene, camera); update(0); renderer.render(scene, camera); hud(); snd.room(); G.on = true; document.body.classList.remove('swap'); flyTo({ p: eye, yaw: room.start[2], pitch: 0 }, 1.8); say(room.hello, true);
+    const [data] = await Promise.all([load(room), wait(news || G.night > 1 ? 4200 : 1900)]);
+    G.room = i; build(room, data); reset(room); resize(); renderer.compile(scene, camera); update(0); renderer.render(scene, camera); hud(); snd.room(); G.on = true; document.body.classList.remove('swap'); flyTo({ p: eye, yaw: room.start[2], pitch: 0 }, 1.8); say(G.night > 2 ? '{n} things in here hide a number. Tonight they only sparkle when you walk up close.' : room.hello, true);
     if (i < last()) setTimeout(() => load(ROOMS[i + 1]).catch(() => {}), TEST ? 1e8 : 6000);          // have the next room ready
   } catch (e) { console.error(e); $('fintro').textContent = 'The room could not load. Check your connection.'; $('fgo').hidden = false; $('fgo').onclick = () => enter(i, news); }
 }
 function late() { if (G.over) return; G.over = true; G.round++; leave(false); document.body.classList.add('late'); snd.bad(); }
-$('retry').onclick = () => { G.score = G.roomScore; enter(G.room); };
+$('retry').onclick = () => { G.score = G.roomScore; G.hints = G.roomHints; G.used = G.roomUsed; enter(G.room); };
 
 const ray = new Raycaster(), hit3 = new Vector3();
 function tapAt(cx, cy) {
   if (!G.on || G.over || fly) return; const r = $('view').getBoundingClientRect(); ray.setFromCamera(new Vector2((cx - r.left) / r.width * 2 - 1, 1 - (cy - r.top) / r.height * 2), camera);
-  if (G.focus && G.puzzles[G.focus].tap && !G.solved.has(G.focus)) { let best = null; for (const k in books) { const [x, y, z] = S.books[k], c = Y(x, y, z), b = new Box3(new Vector3(c.x - .055, c.y - .2, c.z - .25), new Vector3(c.x + .055, c.y + .2, c.z + .03)); if (ray.ray.intersectBox(b, hit3)) { const d = hit3.distanceTo(cam.p); if (!best || d < best.d) best = { k, d }; } }
-    if (best) { if (best.k === G.puzzles[G.focus].tap) solve(G.focus); else { G.nudge = { k: best.k, t: 0 }; wrong(`The ${best.k} book won’t move. Say the rainbow colours in order.`); } } return; }
+  if (G.focus === 'candles' && G.lights && !G.solved.has('candles')) { let b = [70]; FL.forEach((f, i) => { const v = Y(...S.flames[f]).add(new Vector3(0, -.08, 0)).project(camera), d = Math.hypot((v.x + 1) / 2 * r.width + r.left - cx, (1 - v.y) / 2 * r.height + r.top - cy); if (d < b[0]) b = [d, i]; }); if (b.length > 1) tapLight(b[1]); return; }
+  if (G.focus && puzzle(G.focus).tap && !G.solved.has(G.focus)) { let best = null; for (const k in books) { const [x, y, z] = S.books[k], c = Y(x, y, z), b = new Box3(new Vector3(c.x - .055, c.y - .2, c.z - .25), new Vector3(c.x + .055, c.y + .2, c.z + .03)); if (ray.ray.intersectBox(b, hit3)) { const d = hit3.distanceTo(cam.p); if (!best || d < best.d) best = { k, d }; } }
+    if (best) {
+      const want = [].concat(puzzle(G.focus).tap), n = G.step || 0; if (want.slice(0, n).includes(best.k)) return;
+      if (best.k === want[n]) { G.step = n + 1; pushed[best.k] = 1; snd.burst(.18, 260, 1.1, 1.5, 120); if (G.step === want.length) solve(G.focus); else $('pmsg').textContent = `${best.k[0].toUpperCase() + best.k.slice(1)}. ${G.step} of ${want.length}`; }
+      else { G.nudge = { k: best.k, t: 0 }; if (want.length > 1) { pushed = {}; G.step = 0; } slip(want.length > 1 ? `Not the ${best.k} one. The books slide back.` : `The ${best.k} book won’t move. Say the rainbow colours in order.`); }
+    } return; }
   if (G.focus) return;
   let near = null; for (const [k, a, c] of ROOM.hot) if (ray.ray.intersectBox(new Box3(new Vector3(...a), new Vector3(...c)), hit3)) { const d = hit3.distanceTo(cam.p); if (!near || d < near.d) near = { k, d }; }
   const o = ray.ray.origin, d = ray.ray.direction, t = d.y < -.02 ? -o.y / d.y : 1e9;
-  if (near && near.d < t + .05) { const k = near.k, n = 3 - G.solved.size; if (k === 'door') { if (G.opening) escape(); else { if (gate) snd.rattle(6); else snd.burst(.25, 120, 1.6, 1, 70); say(`${ROOM.locked} Solve ${n} more puzzle${n === 1 ? '' : 's'} to open it.`); } } else if (G.puzzles[k]) focus(k); else say(ROOM.flavour[k]); }
+  if (near && near.d < t + .05) { const k = near.k, n = G.order.length - G.found.length; if (k === 'door') { if (G.opening) escape(); else if (!n) focus('door'); else { if (gate) snd.rattle(6); else snd.burst(.25, 120, 1.6, 1, 70); say(`${ROOM.locked} You need ${n} more number${n === 1 ? '' : 's'} for the lock.`); } } else if (G.puzzles[k]) focus(k); else say(ROOM.flavour[k]); }
   else if (t < 14) { walkTo = new Vector3(o.x + d.x * t, 1.62, o.z + d.z * t); if (ROOM.radius) { const q = Math.hypot(walkTo.x, walkTo.z), m = ROOM.radius - .05; if (q > m) { walkTo.x *= m / q; walkTo.z *= m / q; } } else { walkTo.x = clamp(walkTo.x, .05 - ROOM.bounds[0], ROOM.bounds[0] - .05); walkTo.z = clamp(walkTo.z, ROOM.doorZ + .15, ROOM.bounds[1] - .15); } mark.position.set(walkTo.x, .035, walkTo.z); mark.material.uniforms.k.value = 1; }
 }
 const mark = new Mesh(new PlaneGeometry(.5, .5), fx(PLAIN, `varying vec2 vUv; uniform float k; void main(){ float d=length(vUv-.5)*2.; float r=smoothstep(.12,.0,abs(d-.55-.3*(1.-k))); gl_FragColor=vec4(vec3(.6,.75,1.)*r*k*.7,1.);${END}}`, { k: { value: 0 } })); mark.rotation.x = -Math.PI / 2; mark.renderOrder = 3; scene.add(mark);
@@ -533,10 +606,16 @@ addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) retur
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 $('back').onclick = () => leave(); $('hint').onclick = hint; $('mute').onclick = () => { snd.on = !snd.on; if (snd.out) snd.out.gain.value = snd.on ? .8 : 0; $('mute').textContent = snd.on ? 'Sound on' : 'Sound off'; };
 document.addEventListener('visibilitychange', () => { if (snd.c) document.hidden ? snd.c.suspend() : snd.c.resume(); });
-$('again').onclick = () => { G.score = G.hints = G.used = 0; enter(0); };
-const begin = i => { snd.init(); document.body.classList.add('playing'); if (i) return enter(i); reset(ROOM); hud(); snd.room(); G.on = true; flyTo({ p: eye, yaw: .04, pitch: 0 }, 2.2); say(ROOM.hello, true); setTimeout(() => load(ROOMS[1]).catch(() => {}), TEST ? 1e8 : 6000); };
+const play = n => { G.night = n; G.score = G.hints = G.used = 0; enter(0); };
+$('again').onclick = () => play(G.night); $('nextn').onclick = () => play(G.night + 1); $('mback').onclick = () => { document.body.classList.remove('playing', 'won', 'late'); G.on = false; G.round++; paintNights(); };
+let chosen = 1;
+function paintNights() {
+  const s = store.get(), top = Math.min(s.open, nights()); if (chosen > top) chosen = top; const box = $('nights'); box.innerHTML = '';
+  for (let n = 1; n <= nights(); n++) { const b = document.createElement('button'), t = document.createElement('b'), m = document.createElement('small'); t.textContent = `Night ${n}`; m.textContent = n > top ? 'Locked' : s.best[n] ? `Best ${s.best[n]}` : NIGHTS[n - 1].name.replace('The ', ''); b.append(t, m); b.disabled = n > top; b.className = n === chosen ? 'on' : ''; b.setAttribute('aria-pressed', n === chosen); b.onclick = () => { chosen = n; paintNights(); }; box.appendChild(b); }
+}
+const begin = i => { snd.init(); const n = chosen; document.body.classList.add('playing'); if (i || n > 1 || ROOM.id !== 'hall') { G.night = n; G.score = G.hints = G.used = 0; return enter(i); } G.night = n; G.score = G.hints = G.used = 0; reset(ROOM); hud(); snd.room(); G.on = true; flyTo({ p: eye, yaw: .04, pitch: 0 }, 2.2); say(ROOM.hello, true); setTimeout(() => load(ROOMS[1]).catch(() => {}), TEST ? 1e8 : 6000); };
 $('share').onclick = async () => {
-  const text = `👻 I escaped the Haunted Castle in 3D with ${G.score} points in ${mmss(G.used)}! Can you beat me? 🏰`, url = 'https://www.playai.live/games/haunted-castle-3d.html';
+  const text = `👻 I escaped night ${G.night} in the Haunted Castle in 3D with ${G.score} points in ${mmss(G.used)}! Can you beat me? 🏰`, url = 'https://www.playai.live/games/haunted-castle-3d.html';
   try { if (navigator.share) await navigator.share({ title: 'Haunted Castle in 3D', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); $('share').textContent = 'Copied!'; setTimeout(() => $('share').textContent = 'Share my score', 2000); } } catch {}
 };
 document.body.classList.toggle('allrooms', location.search.includes('rooms'));      // ?rooms shows a button for every room, for testing
@@ -558,8 +637,9 @@ function update(dt, real = dt) {
     if (G.opening) storm.dawn.value = Math.min(1, storm.dawn.value + dt / 6); boltK = (.8 + 2.4 * storm.flash.value) * lerp(1, .55, storm.dawn.value); if (snd.rain) snd.rain.gain.value = .16 * (1 - storm.dawn.value);
     bookK = .75 + .25 * n1(t * 1.1, 8) + .15 * n1(t * 3, 6); if (G.solved.has('spellbook')) bookK *= 1.7; motes.material.uniforms.k.value = near1(motes.material.uniforms.k.value, G.solved.has('spellbook') ? 1 : G.focus === 'spellbook' ? .35 : 0, .03);
   }
+  const Nt = NIGHTS[G.night - 1], mood = (c, k, m = [1, 1, 1]) => [c[0] * m[0], c[1] * m[1], c[2] * m[2], c[3] * k]; U.night.value.setRGB(...Nt.sky); watchers(dt);
   const fl = .90 + .16 * n1(t * 7, 1) + .06 * n1(t * 17, 2), ff = .74 + .30 * n1(t * 5, 3) + .16 * n1(t * 13, 4);
-  set(U.cR, C.R, fl); set(U.cB, C.B, storm ? bookK : ff); set(U.cG, C.G, storm ? boltK : .95 + .1 * n1(t * .2, 5));
+  set(U.cR, mood(C.R, Nt.R), fl); set(U.cB, mood(C.B, lerp(1, Nt.R, .6)), storm ? bookK : ff); set(U.cG, mood(C.G, Nt.G, Nt.tint), storm ? boltK : .95 + .1 * n1(t * .2, 5));
   if (snd.c && G.on) { if (S.fire && Math.random() < dt * 5) snd.burst(.02 + Math.random() * .04, 1200 + Math.random() * 2600, .25 * Math.random(), 2); if (gate && Math.random() < dt * .35) snd.drip(); }
   mark.material.uniforms.k.value *= Math.exp(-dt * 3); if (sparks) sparks.material.uniforms.age.value += dt;
   if (G.on && !G.over && !G.opening) { const a = Math.ceil(G.left); G.left -= real; if (Math.ceil(G.left) !== a) { hud(); if (G.left <= 0) late(); else if (G.left < 11) snd.tone(880, 0, .08, .05); } }
@@ -576,18 +656,20 @@ function update(dt, real = dt) {
   if (cam.shift + cam.shiftX > .001) camera.setViewOffset(innerWidth, innerHeight, cam.shiftX * innerWidth, cam.shift * innerHeight, innerWidth, innerHeight); else if (camera.view) camera.clearViewOffset();
   if (fireMesh?.userData.face) fireMesh.rotation.y = Math.atan2(cam.p.x - fireMesh.position.x, cam.p.z - fireMesh.position.z);
   if (G.opening && G.open < 1) { G.open = Math.min(1, G.open + dt / 2.8); const k = ease(G.open); if (gate) gate.position.y = 2.1 * k; else { doors.L.rotation.y = 1.75 * k; doors.R.rotation.y = -1.75 * k; } spill.material.uniforms.k.value = k * (gate ? .35 : storm ? .30 : 1); }
-  if (eyes) { const d = Math.hypot(cam.p.x - 2.1, cam.p.z + 3.7), k = eyes.userData.k; k.value = near1(k.value, G.solved.has('skeleton') ? 1 : G.focus === 'skeleton' ? .8 : clamp(1.9 - d * .7, 0, .35), 1 - Math.exp(-dt * 2)); eyes.children.forEach(m => m.quaternion.copy(camera.quaternion)); }
+  for (const m of twinkles) { const { k, i } = m.userData, w = G.on && !G.over && !G.focus && !G.solved.has(k) && (k === 'door' ? G.order.length > 0 && G.found.length === G.order.length : !!G.puzzles[k]), d = m.position.distanceTo(cam.p), far = G.night > 2 && k !== 'door' ? clamp(3.1 - d, 0, 1) : 1; const v = m.material.uniforms.k; v.value = near1(v.value, w ? far * (.35 + .65 * Math.pow(.5 + .5 * Math.sin(t * 1.9 + i * 1.7), 3)) : 0, 1 - Math.exp(-dt * 5)); m.visible = v.value > .01; m.quaternion.copy(camera.quaternion); m.rotateZ(Math.sin(t * .5 + i) * .3); m.scale.setScalar(clamp(d * .32, .55, 1.4)); }
+  if (eyes) { const d = Math.hypot(cam.p.x - 2.1, cam.p.z + 3.7), k = eyes.userData.k; k.value = G.lid !== null && G.lid !== undefined ? near1(k.value, G.lid * 2.6, .5) : near1(k.value, G.solved.has('skeleton') ? 1 : G.focus === 'skeleton' ? .8 : clamp(1.9 - d * .7, 0, .35), 1 - Math.exp(-dt * 2)); eyes.children.forEach(m => m.quaternion.copy(camera.quaternion)); }
   if (head) {                                    // the raven watches you, in quick bird-like turns
     const h = head.userData; h.wait = (h.wait ?? 0) - dt; if (h.wait < 0) { h.wait = .7 + Math.random() * 2.2; const to = Math.atan2(cam.p.x - head.position.x, cam.p.z - head.position.z) + 1.012; h.yaw = clamp(Math.atan2(Math.sin(to), Math.cos(to)) + (Math.random() - .5) * .9, -1.2, 1.2); h.roll = (Math.random() - .5) * .5; }
     const k = 1 - Math.exp(-dt * 16); head.rotation.y = near1(head.rotation.y, h.yaw, k); head.rotation.z = near1(head.rotation.z, h.roll, k);
   }
   if (G.anim) {
     const A = G.anim; A.t += dt; const k = ease(clamp(A.t / 1.0, 0, 1)), pulse = Math.sin(Math.min(A.t / 1.6, 1) * Math.PI), glow = (m, r, g, b) => m && m.material.uniforms.glow.value.setRGB(r, g, b);
-    if (A.tap) { books[A.tap].position.z = .11 * k; books[A.tap].children.forEach(m => { m.updateMatrix(); glow(m, .9 * k, .6 * k, .1 * k); }); }
-    if (A.p === 'candles') { const a = flames.geometry.attributes.is; for (let i = 0; i < 3; i++) a.setY(i, k); a.needsUpdate = true; }
+    if (A.tap) for (const c of [].concat(A.tap)) books[c].children.forEach(m => glow(m, .9 * k, .6 * k, .1 * k));
+    if (A.p === 'candles') { const a = flames.geometry.attributes.is; for (let i = 0; i < 3; i++) a.setY(i, Math.max(k, a.getY(i))); a.needsUpdate = true; }
     if (A.p === 'portrait') glow(parts.canvas, 1.1 * k, .5 * k, .3 * k); if (A.p === 'chest') glow(parts.brass, .30 * pulse, .20 * pulse, .06 * pulse); if (A.p === 'spellbook') glow(parts.page, .5 * k, .3 * k, .9 * k);
     if (A.t > 1.7) G.anim = null;
   }
+  for (const c in books) { const b = books[c], to = pushed[c] ? .11 : 0; if (Math.abs(b.position.z - to) > 1e-4) b.position.z = near1(b.position.z, to, 1 - Math.exp(-dt * 9)); }
   if (G.nudge) { const q = G.nudge; q.t += dt; books[q.k].position.x = Math.sin(q.t * 45) * .006 * Math.exp(-q.t * 7); if (q.t > .7) { books[q.k].position.x = 0; G.nudge = null; } }
   const b = boo, u = b.userData; u.at ||= u.to.clone(); u.at.lerp(u.to, 1 - Math.exp(-dt * 1.6)); u.joy = Math.max(0, u.joy - dt * .45); b.position.copy(u.at); b.position.y += Math.sin(t * 1.5) * .06 + Math.sin(u.joy * 9) * .12 * u.joy; b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z) + Math.sin(t * .6) * .16 + ease(u.joy) * Math.PI * 2; b.material.uniforms.happy.value = lerp(b.material.uniforms.happy.value, u.joy > .05 ? 1 : .35, .08); u.halo.quaternion.copy(b.quaternion).invert().multiply(camera.quaternion);
 }
@@ -599,10 +681,10 @@ function frame(now) {
 }
 (async () => {
   try {
-    const pro = Promise.resolve(window.PlayAI?.item(ROOMS[2].pro)).catch(() => null).then(t => { tower = t || null; document.body.classList.toggle('pro', !!t); });
+    const pro = Promise.resolve(window.PlayAI?.item(ROOMS[2].pro)).catch(() => null).then(t => { tower = t || null; document.body.classList.toggle('pro', !!t); chosen = Math.min(store.get().open, nights()); paintNights(); });
     build(ROOMS[0], await load(ROOMS[0])); await pro; reset(ROOMS[0]); resize(); renderer.compile(scene, camera);
     document.body.classList.add('ready'); hud();
-    if (TEST || LIVE) window.hall = { G, U, cam, eye, look, camera, renderer, get scene() { return scene; }, ROOMS, get ROOM() { return ROOM; }, get books() { return books; }, get parts() { return parts; }, get headG() { return head; }, get storm() { return storm; }, get fly() { return fly; }, update, focus, solve, leave, viewFor, tapAt, enter, begin, strike, draw() { renderer.render(scene, camera); }, set(p, yaw, pitch) { cam.p.set(...p); cam.yaw = look.yaw = yaw; cam.pitch = look.pitch = pitch; cam.shift = cam.shiftX = 0; eye.copy(cam.p); fly = null; update(0); } };
+    if (TEST || LIVE) window.hall = { G, U, cam, eye, look, camera, renderer, get scene() { return scene; }, ROOMS, get ROOM() { return ROOM; }, get books() { return books; }, get parts() { return parts; }, get headG() { return head; }, get storm() { return storm; }, get fly() { return fly; }, update, focus, solve, leave, viewFor, tapAt, free, candle: i => Y(...S.flames[FL[i]]).toArray(), enter, begin, strike, finish, draw() { renderer.render(scene, camera); }, set(p, yaw, pitch) { cam.p.set(...p); cam.yaw = look.yaw = yaw; cam.pitch = look.pitch = pitch; cam.shift = cam.shiftX = 0; eye.copy(cam.p); fly = null; update(0); } };
     if (!TEST) requestAnimationFrame(t => { past = t; requestAnimationFrame(frame); });
   } catch (e) { console.error(e); $('load').textContent = 'The castle could not load. Check your connection and reload the page.'; }
 })();

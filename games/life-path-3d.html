@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Path in 3D — PlayAI</title>
+<meta name="description" content="15 questions, five places, one robot. Find career ideas, your money style and your life path in 3D. Free on PlayAI.">
+<meta name="theme-color" content="#12101c">
+<link rel="canonical" href="https://www.playai.live/games/life-path-3d.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.playai.live/games/life-path-3d.html">
+<meta property="og:title" content="Life Path in 3D">
+<meta property="og:description" content="Answer 15 questions and find your life path. Free to play.">
+<meta property="og:image" content="https://www.playai.live/games/life3d/preview-path.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+:root{--ink:#12101c;--glass:rgba(20,17,32,.84);--line:rgba(255,238,214,.18);--soft:#d8cfe0;--gold:#ffd257;--good:#7be7b0;--bad:#ff9d8f}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:#fff;font:400 17px/1.5 'DM Sans',system-ui,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s}.ready #view{opacity:1}
+h1,h2,.num{font-family:'Lilita One','DM Sans',system-ui,sans-serif;font-weight:400}
+button{font:600 16px/1.3 'DM Sans',system-ui,sans-serif;color:#fff;background:rgba(255,244,228,.10);border:1px solid var(--line);border-radius:14px;min-height:48px;padding:10px 20px;cursor:pointer;touch-action:manipulation}
+button:hover{background:rgba(255,244,228,.2)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:var(--gold);border-color:#ffe9a8;color:#2a1a00}.main:hover{background:#ffdf85}
+#hud{position:fixed;z-index:3;inset:0 0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 0;display:flex;align-items:center;gap:8px;opacity:0;visibility:hidden;transition:opacity .4s}[data-screen=play] #hud{opacity:1;visibility:visible}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:5px 14px 6px;font-size:12.5px;line-height:1.2;color:var(--soft)}.pill .num{display:block;font-size:22px;line-height:1.1;color:#fff}#wealth{color:var(--gold);transition:color .3s}#wealth.up{color:var(--good)}#wealth.dn{color:var(--bad)}
+#steps{display:flex;gap:6px;margin-left:auto;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 13px}#steps i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22)}#steps .g{background:var(--good)}#steps .b{background:var(--bad)}#steps .on{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.28)}
+#panel{position:fixed;z-index:2;left:0;bottom:0;top:0;width:clamp(400px,42vw,600px);display:flex;flex-direction:column;justify-content:center;padding:84px 24px 24px 32px;overflow:auto;opacity:0;visibility:hidden;transition:opacity .35s}[data-screen=play] #panel{opacity:1;visibility:visible}
+.box{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:22px 24px 24px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#badge{display:inline-block;font-weight:700;font-size:14px;padding:3px 12px;border-radius:20px;background:rgba(255,210,87,.18);color:var(--gold);margin-bottom:10px}#badge.drama{background:rgba(255,120,130,.18);color:#ffb0ac}#badge.opportunity{background:rgba(123,231,176,.16);color:var(--good)}
+#setting{font-weight:700;font-size:18px;margin-bottom:8px}#text{margin-bottom:18px;color:#f3edf5}.box>.main{width:100%;font-size:18px;min-height:54px}
+#q{font-size:26px;line-height:1.1;margin-bottom:14px}#timer{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:700;font-size:14px;color:var(--soft)}#timer i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}#tf{display:block;height:100%;background:var(--good);transform-origin:0 0;transition:transform 1s linear}#timer.low{color:var(--bad)}#timer.low #tf{background:var(--bad)}#tl{min-width:22px;text-align:right}
+#opts{display:grid;gap:9px}#opts button{text-align:left;font-weight:500;font-size:16.5px;padding:12px 16px;transition:opacity .3s,background .2s}#opts button:disabled{cursor:default}#opts .faded{opacity:.32}#opts .picked{background:var(--gold);color:#2a1a00;border-color:#ffe9a8;font-weight:600}
+#rh{font-size:30px;line-height:1.05}#result.good #rh{color:var(--good)}#result.bad #rh{color:var(--bad)}#rc{color:var(--soft);font-size:15px;margin:6px 0 10px}#rd{font-weight:700;font-size:19px;margin:12px 0 18px}#rd.up{color:var(--good)}#rd.dn{color:var(--bad)}#coach{margin:0 0 16px;padding:12px 15px;border-radius:14px;background:rgba(255,210,87,.10);font-size:15.5px}
+#event{position:fixed;z-index:4;right:20px;top:calc(82px + env(safe-area-inset-top));width:min(360px,calc(100vw - 32px));padding:14px 18px;border-radius:18px;background:rgba(20,17,32,.93);border:1px solid var(--line);opacity:0;transform:translateY(-14px);pointer-events:none;transition:.35s;font-size:15.5px;line-height:1.4}#event.on{opacity:1;transform:none}#event h2{font-size:21px;line-height:1.15;margin-bottom:3px}#event b{display:block;margin-top:6px}#event.good b,#event.good h2{color:var(--good)}#event.bad b,#event.bad h2{color:var(--bad)}
+#fade{position:fixed;z-index:5;inset:0;background:var(--ink);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;display:grid;place-content:center;text-align:center;padding:24px}#fade.on{opacity:1;visibility:visible}#fade>*{opacity:0;transition:opacity .3s}[data-screen=title] #fade>*{opacity:1}#ta{font-size:clamp(64px,12vw,130px);line-height:1;color:var(--gold)}#tb{font-size:clamp(19px,2.6vw,26px);color:#f3edf5;margin-top:6px}#wait{margin-top:22px;color:var(--soft);font-size:15px}
+#menu{position:fixed;z-index:2;inset:0 auto 0 0;width:min(560px,50vw);display:flex;flex-direction:column;justify-content:center;padding:28px 20px 28px max(40px,5vw);opacity:0;visibility:hidden;transition:opacity .35s}[data-screen=menu] #menu{opacity:1;visibility:visible}
+#menu::before{content:'';position:absolute;z-index:-1;inset:0 -16vw 0 0;background:linear-gradient(90deg,rgba(16,12,24,.84),rgba(16,12,24,.62) 55%,transparent)}
+#menu h1{font-size:clamp(56px,7.6vw,108px);line-height:.9;color:var(--gold);text-shadow:0 3px 0 #8a4f0c,0 12px 34px rgba(0,0,0,.5)}#intro{margin:16px 0 18px;max-width:400px;font-size:18px}#chal{margin:0 0 14px;color:var(--good);font-weight:600}
+label{font-size:14px;color:var(--soft);font-weight:600}#name{display:block;width:100%;max-width:400px;margin:5px 0 12px;font:500 17px 'DM Sans',system-ui,sans-serif;color:#fff;background:rgba(10,8,18,.6);border:1px solid var(--line);border-radius:14px;min-height:50px;padding:0 16px}#name::placeholder{color:#a79fb4}
+#go{font:400 27px 'Lilita One','DM Sans',sans-serif;min-height:66px;max-width:400px;opacity:0;pointer-events:none}.ready #go{opacity:1;pointer-events:auto}#load{max-width:400px;margin-top:-66px;min-height:66px;font-size:15px}.ready #load{display:none}#load i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:9px;overflow:hidden}#bar{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}#reload{margin-top:10px}
+#foot{margin-top:16px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}#foot a{color:#ffe3a1}#mute{min-height:40px;font-size:14px;padding:0 14px}
+#end{position:fixed;z-index:2;left:0;top:0;bottom:0;width:clamp(400px,42vw,600px);overflow:auto;padding:24px 24px 24px 32px;display:flex;opacity:0;visibility:hidden;transition:opacity .35s}[data-screen=end] #end{opacity:1;visibility:visible}#end .box{margin:auto 0;width:100%}#en{color:var(--soft);font-weight:600;font-size:15px}#et{font-size:36px;line-height:1.05;color:var(--gold)}
+#nums{display:flex;flex-wrap:wrap;gap:6px 26px;margin:12px 0 8px;font-size:14px;color:var(--soft)}#nums b{display:block;font:400 28px/1.1 'Lilita One','DM Sans',sans-serif;color:#fff}#ebest{color:var(--good);font-weight:600}#btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 4px}#btns .main{grid-column:1/-1;min-height:54px;font-size:18px}
+#end h3{font-size:15px;margin:18px 0 6px;color:var(--gold)}#an{font-size:15.5px;color:#f3edf5}#end ol{list-style:none;font-size:14.5px;line-height:1.35}#end li{display:flex;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.a{flex:0 0 48px;color:var(--soft)}#bests .a{flex-basis:18px}.t{flex:1}.m{font-weight:700;white-space:nowrap}#log .g .a{color:var(--good)}#log .b .a{color:var(--bad)}.m.dn{color:var(--bad)}.me{color:var(--gold)}
+#nogl{display:none;position:fixed;z-index:9;inset:0;place-content:center;text-align:center;padding:30px;background:var(--ink)}.nogl #nogl{display:grid}#nogl a{color:#ffe3a1}
+@media (max-aspect-ratio:4/5){#panel{top:auto;width:auto;right:0;max-height:60dvh;padding:0 10px calc(10px + env(safe-area-inset-bottom));display:block}.box{padding:16px 17px 17px;border-radius:20px}#text{font-size:16px;line-height:1.45;margin-bottom:14px}#q{font-size:22px;margin-bottom:10px}#timer{margin-bottom:10px}#opts{gap:7px}#opts button{font-size:15.5px;padding:9px 14px}#hud{padding-left:10px;padding-right:10px;gap:6px}.pill{padding:4px 11px 5px}.pill .num{font-size:19px}#steps{padding:10px;gap:5px}#steps i{width:9px;height:9px}
+#event{left:10px;right:10px;width:auto;top:calc(76px + env(safe-area-inset-top))}#menu{inset:auto 0 0;width:auto;padding:0 18px calc(18px + env(safe-area-inset-bottom))}#menu::before{inset:-70px 0 0;background:linear-gradient(0deg,rgba(16,12,24,.94),rgba(16,12,24,.8) 75%,transparent)}#menu h1{font-size:clamp(44px,14vw,80px);text-align:center;white-space:nowrap}#menu h1 br{display:none}#intro{margin:8px auto 12px;text-align:center;font-size:16px}#name,#go,#load{max-width:none}#foot{justify-content:center}
+#end{top:44dvh;width:auto;right:0;padding:0 10px calc(10px + env(safe-area-inset-bottom));display:block}#et{font-size:30px}}
+@media (max-height:480px) and (min-aspect-ratio:4/5){#panel,#end{width:54vw;padding:62px 12px 12px 14px;justify-content:flex-start}#end{padding-top:12px}.box{padding:13px 16px}#panel .box{margin:auto 0}body{font-size:15px;line-height:1.4}#text{margin-bottom:10px}#q{font-size:20px;margin-bottom:6px}#timer{margin-bottom:8px}#opts{gap:6px}#opts button{min-height:42px;padding:7px 12px;font-size:14.5px}#menu{padding-top:10px;padding-bottom:10px;width:56vw}#menu h1{font-size:46px}#menu h1 br{display:none}#intro{margin:6px 0 8px;font-size:15px}#name{min-height:42px;margin:3px 0 8px}#go{min-height:52px;font-size:22px}#load{margin-top:-52px;min-height:52px}#foot{margin-top:8px}#rh{font-size:24px}#rd{margin:8px 0 10px}#hud{padding-top:8px}.box>.main{min-height:46px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#bar2{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-weight:700;font-size:14px;color:var(--soft)}#bar2 i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}#fill{display:block;height:100%;background:var(--gold);transform-origin:0 0;transform:scaleX(0);transition:transform .5s}
+#panel{padding-top:24px}#q{margin-bottom:5px}#sub{color:var(--soft);font-size:15.5px;margin-bottom:14px}#opts button{display:flex;gap:13px;align-items:center}#opts i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-content:center;font:400 16px/1 'Lilita One','DM Sans',sans-serif;background:rgba(255,210,87,.16);color:var(--gold)}#opts .picked i{background:#2a1a00;color:var(--gold)}#back{margin-top:12px;min-height:42px;padding:6px 16px;font-size:14.5px}
+#tags{position:fixed;z-index:1;inset:0;pointer-events:none}#tags button{position:absolute;left:0;top:0;min-height:0;width:36px;height:36px;padding:0;border-radius:50%;font:400 17px/1 'Lilita One','DM Sans',sans-serif;pointer-events:auto;background:rgba(20,17,32,.82);color:var(--gold);transition:background .2s,color .2s}#tags .on{background:var(--gold);color:#2a1a00}
+#eg{font-size:18px;color:#f3edf5;margin-top:4px}#steps{all:unset;display:block;list-style:none;font-size:14.5px;line-height:1.4}#end li{display:block}#steps b{display:block}#end p.r{font-size:15.5px;color:#f3edf5}#end a{color:#ffe3a1}
+@media (max-aspect-ratio:4/5){#panel{padding-top:0}#sub{display:none}#q{margin-bottom:11px}#bar2{margin-bottom:9px}#opts button{gap:10px}#opts i{flex-basis:27px;height:27px;font-size:15px}#back{margin-top:8px}}
+@media (max-height:480px) and (min-aspect-ratio:4/5){#panel{padding-top:10px}#sub{display:none}#q{margin-bottom:9px}#bar2{margin-bottom:7px}#opts i{flex-basis:26px;height:26px}#back{margin-top:7px;min-height:36px}}
+</style>
+</head>
+<body data-screen="menu">
+<canvas id="view" aria-label="A robot in a real-looking place, with an object for every answer"></canvas>
+<div id="tags"></div>
+<main id="panel"><section class="box"><div id="bar2"><span id="qn"></span><i><b id="fill"></b></i></div><h2 id="q" aria-live="polite"></h2><p id="sub"></p><div id="opts"></div><button id="back">Back one question</button></section></main>
+<div id="menu"><h1>Life <br>Path</h1><p id="intro">15 questions in five places. Find career ideas, your money style and your life path.</p><button id="go" class="main">Find my path</button><div id="load"><span id="loadt">Loading</span><i><b id="bar"></b></i><button id="reload" hidden>Try again</button></div>
+<div id="foot"><button id="mute" aria-pressed="false">Sound on</button><a href="/life-path.html">Original quiz</a><a href="/">More games</a></div></div>
+<div id="end"><div class="box"><p id="en">Your life path</p><h2 id="et"></h2><p id="eg"></p><div id="nums"></div><div id="btns"><button id="share" class="main">Share my path</button><button id="again">Answer again</button><button id="home">Menu</button></div><h3>Your personality</h3><p class="r" id="r_personality"></p><h3>Your career path</h3><p class="r" id="r_career"></p><h3>Your money style</h3><p class="r" id="r_money"></p><h3>Do this first</h3><p class="r" id="r_action"></p><div id="stepsbox"><h3>Your next steps</h3><ol id="steps"></ol></div></div></div>
+<div id="fade"><h2 id="ta"></h2><p id="tb"></p><p id="wait" hidden><span id="waitt">Getting the next place ready</span></p></div>
+<div id="nogl"><p>This game needs 3D graphics, which are switched off in this browser. You can take the <a href="/life-path.html">original Life Path quiz</a> instead.</p></div>
+<script src="/account.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script type="module" src="life3d/path.js"></script>
+</body>
+</html>

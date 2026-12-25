@@ -202,9 +202,9 @@ function showResult() {
     } catch { /* closed the share sheet */ }
   };
   const path = el('a', 'btn quiet', 'Take the Life Path quiz');
-  path.href = '/life-path.html';
+  path.href = '/games/life-path-3d.html';
   const sim = el('a', 'btn quiet', 'Play Life Simulator');
-  sim.href = '/games/life-simulator.html';
+  sim.href = '/games/life-simulator-3d.html';
   app.replaceChildren(
     el('div', 'score', `${right}/3`),
     el('p', 'sub', right === 3 ? 'All three right. Nicely done.' : right === 0 ? 'Tough one today. You learned three new things.' : 'Good work. Tomorrow you can go for all three.'),
