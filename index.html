@@ -165,16 +165,13 @@
 
   /* AI TOOLS SECTION */
   #ai-tools { padding: 100px 5vw; }
-  .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 48px; }
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 48px; max-width: 960px; }
   .tool-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 36px 32px; transition: all 0.2s; position: relative; overflow: hidden; text-decoration: none; color: inherit; display: block; }
   .tool-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(124,58,237,0.03), transparent); opacity: 0; transition: opacity 0.2s; }
   .tool-card:hover { border-color: var(--purple); transform: translateY(-4px); box-shadow: var(--glow); }
   .tool-card:hover::before { opacity: 1; }
   .tool-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 26px; }
   .tool-icon.finance { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
-  .tool-icon.legal { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
-  .tool-icon.wellness { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
-  .tool-icon.coming { background: linear-gradient(135deg, #f3f4f6, #e5e7eb); }
   .tool-card h3 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
   .tool-card p { font-size: 14px; color: var(--ink-muted); line-height: 1.7; font-weight: 300; margin-bottom: 20px; }
   .tool-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 20px; }
@@ -363,7 +360,7 @@
 <section id="ai-tools">
   <div class="section-label">AI Tools</div>
   <div class="section-title">AI mentors for real life decisions.</div>
-  <p style="font-size:15px;color:var(--ink-muted);font-weight:300;max-width:560px;">Not generic chatbots. Purpose-built AI mentors that give real, personalised advice on money, career and life — in your language, 24/7.</p>
+  <p style="font-size:15px;color:var(--ink-muted);font-weight:300;max-width:560px;">Not generic chatbots. Purpose-built AI mentors that give real, personalised advice on money and careers — in your language, 24/7.</p>
   <div class="tools-grid">
     <a href="https://centai.org" target="_blank" class="tool-card">
       <div class="tool-icon finance">💰</div>
@@ -379,27 +376,6 @@
       <p>Opening soon. Your personal AI career coach: CV review, interview prep, salary negotiation and career change guidance in 50+ languages.</p>
       <div class="tool-cta">See CareerAI →</div>
     </a>
-    <div class="tool-card">
-      <div class="tool-icon legal">⚖️</div>
-      <div class="tool-badge soon">🔨 In development</div>
-      <h3>LegalAI — Legal</h3>
-      <p>Get plain-English answers to legal questions. Contracts, rights, business law, and more — without the €300/hour lawyer fee.</p>
-      <a href="mailto:mroussis@icloud.com?subject=Waitlist" style="color:var(--purple-light);text-decoration:none;">Join waitlist →</a>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon wellness">🧘</div>
-      <div class="tool-badge soon">🔨 In development</div>
-      <h3>MindAI — Wellness</h3>
-      <p>Your AI wellness companion. Mental health support, stress management, sleep improvement, and daily mindfulness guidance.</p>
-      <a href="mailto:mroussis@icloud.com?subject=Waitlist" style="color:var(--purple-light);text-decoration:none;">Join waitlist →</a>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon coming">💪</div>
-      <div class="tool-badge soon">🔨 In development</div>
-      <h3>FitAI — Fitness</h3>
-      <p>Your AI personal trainer and nutrition coach. Workout plans, meal tracking, and progress coaching — free to start.</p>
-      <a href="mailto:mroussis@icloud.com?subject=Waitlist" style="color:var(--purple-light);text-decoration:none;">Join waitlist →</a>
-    </div>
   </div>
 </section>
 
