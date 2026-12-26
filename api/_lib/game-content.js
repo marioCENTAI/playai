@@ -1,5 +1,6 @@
 // Coin Dash levels 3 to 6 and the last room of Haunted Castle.
 import { COIN_WORLDS_3D } from './coin-worlds.js';
+import { CASTLE_NIGHTS } from './castle-nights.js';
 
 export const COIN_LEVELS = {
   three: COIN_WORLDS_3D,
@@ -12,6 +13,7 @@ export const COIN_LEVELS = {
 };
 
 export const CASTLE_TOWER = {
+  nights: CASTLE_NIGHTS,
   puzzlePool: [
     { id: 'lightning', name: '⚡ The Storm Clock', object: 'telescope',
       desc: 'Lightning strikes the tower every 4 minutes. The first strike is at 9:00. What time is the sixth strike?',

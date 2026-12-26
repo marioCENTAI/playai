@@ -2,7 +2,7 @@
 export const ROOMS = [
   {
     id: 'hall', name: 'The Entrance Hall', intro: 'The door slammed shut behind you. The only way out is forward.',
-    hello: 'Hi, I’m Boo! Solve the candles, the bookshelf and the portrait to open the door.',
+    hello: 'Hi, I’m Boo! {n} things in this hall hide a number. Look for the sparkles and tap them.',
     tex: ['rug_c', 'rug_n', 'chair_c', 'chair_n', 'chair_m', 'table_c', 'table_n', 'table_m', 'vase_c', 'vase_n', 'vase_m', 'portrait'],
     start: [.35, 3.0, .04], doorZ: -4.45, depth: -10.2, halfDoor: .62, out: -5.2, boo: [1.0, 1.55, -1.6], booDoor: [-1.35, 1.75, -3.0],
     colours: { R: [1.0, .60, .29, 1.25], G: [.40, .60, 1.0, 1.0], B: [1.0, .43, .14, 1.0] },
@@ -11,6 +11,11 @@ export const ROOMS = [
       candles: { at: [2.45, 1.1, -4.38], w: 1.75, h: .95, from: [0, .16, 1], boo: [1.35, 1.62, -3.3] },
       bookshelf: { at: [-2.55, 1.86, -4.6], w: 1.35, h: .95, from: [0, .02, 1], boo: [-1.4, 1.75, -3.5], lamp: .75 },
       portrait: { at: [-3.35, 2.92, -.55], w: 1.4, h: 1.65, from: [1, -.10, 0], boo: [-2.2, 1.95, -1.75], lamp: .55, maxX: 2.9, minY: 1.62 },
+      fire: { at: [-3.5, .85, -.4], w: 1.7, h: 1.3, from: [1, .22, .12], boo: [-2.6, 1.5, -1.6], lamp: .10 },
+      chair: { at: [-1.95, .62, -1.75], w: 1.35, h: 1.25, from: [.75, .42, .66], boo: [-1.2, 1.5, -2.5], lamp: .45 },
+      window: { at: [4.05, 2.45, 1.7], w: 1.7, h: 2.1, from: [-1, -.12, -.12], boo: [3.0, 1.9, .3], lamp: .30 },
+      carpet: { at: [0, 2.2, 4.9], w: 2.0, h: 2.3, from: [.10, -.08, -1], boo: [1.5, 1.8, 3.7], lamp: .75 },
+      door: { at: [0, 1.45, -5.0], w: 1.5, h: 1.2, from: [0, .05, 1], boo: [-1.15, 1.75, -3.6], lamp: .60 },
     },
     hot: [
       ['candles', [1.5, .75, -5], [3.4, 1.75, -4]], ['bookshelf', [-3.5, 0, -5], [-1.6, 2.9, -4.5]], ['portrait', [-3.6, 2.15, -1.2], [-3.2, 3.8, .1]],
@@ -19,7 +24,7 @@ export const ROOMS = [
     ],
     flavour: { fire: 'Mmm, warm. Ghosts can’t feel it, but I like the crackle.', chair: 'The Count’s favourite chair. He is still upset about the red paint.', window: 'A full moon tonight. Did you hear something howl?', carpet: 'This carpet used to fly. Now it just hangs around.' },
     webs: [[[-3.98, 4.0, -4.62], [.75, 0, -.35], [0, -1, .04], 1.1], [[3.98, 4.02, -4.6], [-.75, 0, -.35], [0, -1, .04], 1.0], [[-1.68, 2.74, -4.62], [-.72, 0, .1], [0, -.7, .02], .6], [[-3.3, 1.95, -1.52], [.15, 0, .65], [0, -.7, 0], .5], [[3.55, 4.05, 1.0], [-.05, 0, -1], [0, -1, 0], .8]],
-    unlocked: 'The door is open. Tap it to escape!', locked: 'Locked!', last: 'That was the last one. Listen… the door!',
+    unlocked: 'The door is open. Tap it to escape!', locked: 'Locked!', last: 'Click! Listen… the door!',
     walkOut: [[0, 1.62, -7.6, 0, 3.4]],
     pool: [
       { id: 'candles', object: 'candles', name: 'The three candles', ask: 'Each candle has a Roman numeral. Add them together to find the secret code.', show: 'III + VII + IV', answer: '14', hints: ['III is 3 and VII is 7.', 'IV means one before five, so it is 4.', '3 + 7 + 4 = 14'], points: 200 },
@@ -35,7 +40,7 @@ export const ROOMS = [
   },
   {
     id: 'dungeon', name: 'The Dungeon', intro: 'Dripping water. Iron chains. A locked gate blocks your path.',
-    hello: 'Brr. The way out is behind that gate. Try the chest, the skeleton and the chains.',
+    hello: 'Brr. The way out is behind that gate. {n} things down here hide a number.',
     tex: ['bone_c', 'bone_n'],
     start: [0, 3.0, 0], doorZ: -3.8, depth: -10, halfDoor: .5, out: -4.75, boo: [.95, 1.5, -1.1], booDoor: [-1.0, 1.7, -2.6],
     colours: { R: [1.0, .60, .29, 1.2], G: [.40, .60, 1.0, 1.0], B: [1.0, .43, .14, .9] },
@@ -44,6 +49,12 @@ export const ROOMS = [
       chest: { at: [-2.05, .42, -2.72], w: 1.35, h: .95, from: [.47, .62, .88], boo: [-1.15, 1.25, -3.75], lamp: .35 },
       skeleton: { at: [2.08, .52, -3.72], w: 1.05, h: .98, from: [-.30, .22, .97], boo: [1.25, 1.25, -3.3], lamp: .35 },
       chains: { at: [3.2, 1.25, -1.25], w: 1.6, h: 1.35, from: [-1, .06, .12], boo: [2.3, 1.45, -2.5], lamp: .45 },
+      cage: { at: [2.15, 2.25, -1.85], w: 1.1, h: 1.55, from: [-.72, -.30, .62], boo: [1.2, 2.0, -2.5], lamp: .55 },
+      barrels: { at: [2.45, .62, 2.1], w: 1.7, h: 1.2, from: [-.90, .45, -.40], boo: [1.9, 1.6, 1.1], lamp: .50 },
+      bench: { at: [-2.75, .55, 2.6], w: 1.8, h: 1.0, from: [1, .45, -.35], boo: [-2.4, 1.5, 1.4], lamp: .45 },
+      window: { at: [-3.35, 1.45, -1.0], w: 1.3, h: 1.1, from: [1, .06, .12], boo: [-2.4, 1.6, -1.8], lamp: .15 },
+      fire: { at: [-1.75, .95, 1.35], w: 1.3, h: 1.25, from: [.90, .28, -.62], boo: [-2.4, 1.6, .7], lamp: .05 },
+      door: { at: [0, 1.2, -4.5], w: 1.3, h: 1.1, from: [0, .04, 1], boo: [-.9, 1.65, -3.4], lamp: .50 },
     },
     hot: [
       ['chest', [-2.95, 0, -3.35], [-1.35, 1.2, -2.1]], ['skeleton', [1.5, 0, -4.1], [2.75, 1.1, -2.85]], ['chains', [2.85, .3, -2.1], [3.4, 1.95, -.6]],
@@ -51,7 +62,7 @@ export const ROOMS = [
       ['window', [-3.9, 1.0, -1.5], [-3.25, 1.95, -.5]], ['barrels', [1.7, 0, 1.35], [3.2, 1.1, 2.9]], ['bench', [-3.1, 0, 1.75], [-2.4, 1.0, 3.5]],
     ],
     flavour: { fire: 'Careful, those coals are hot. I toast marshmallows here.', cage: 'That cage was for a dragon. A very small dragon.', window: 'Moonlight! The bars are too close together. Even I had to breathe in.', barrels: 'Pickled cabbage. Four hundred years old. Don’t open them.', bench: 'The guard’s bench. The guard went to lunch in 1642.' },
-    unlocked: 'The gate is up. Tap it to climb the stairs!', locked: 'The gate won’t move!', last: 'That was the last one. Listen… the gate!',
+    unlocked: 'The gate is up. Tap it to climb the stairs!', locked: 'The gate won’t move!', last: 'Click! Listen… the gate!',
     walkOut: [[0, 1.62, -5.3, 0, 2.2], [0, 3.15, -8.0, .12, 2.6]],
     pool: [
       { id: 'coin_bags', object: 'chest', name: 'The guard’s coin bags', ask: 'The guard has 3 bags with 12 coins in each. Then 6 coins fall out and roll away. How many coins are left?', answer: '30', hints: ['First work out 3 × 12.', '36 coins, then take away 6.', 'The answer is 30.'], points: 200 },
@@ -68,7 +79,7 @@ export const ROOMS = [
   {
     // A Pro room: its puzzles are not in this file. They arrive from the account service for Pro players.
     id: 'tower', name: 'The Dark Tower', pro: 'castle-tower', intro: 'You climb to the very top. A storm is raging outside.',
-    hello: 'The last room! Try the telescope, the raven and the spellbook. Don’t mind the thunder.',
+    hello: 'The last room! {n} things up here hide a number. Don’t mind the thunder.',
     tex: ['rrug_c', 'rug_n', 'page_c', 'chart_c'],
     start: [0, 2.7, 0], doorZ: -3.45, depth: -9, halfDoor: .5, out: -4.2, boo: [-.45, 1.7, -2.3], booDoor: [-.95, 1.7, -2.4],
     colours: { R: [1.0, .60, .29, 1.2], G: [.50, .62, 1.0, .9], B: [.55, .25, 1.0, 1.0] },
@@ -77,6 +88,11 @@ export const ROOMS = [
       telescope: { at: [-2.05, 1.25, -1.12], w: 1.35, h: 1.25, from: [.60, .10, .80], boo: [-.35, 1.95, -3.2], lamp: .30 },
       raven: { at: [1.24, 1.60, -2.33], w: .66, h: .56, from: [-.55, .05, .84], boo: [.45, 1.75, -2.3], lamp: .50 },
       spellbook: { at: [2.12, 1.06, -.73], w: .95, h: .62, from: [-.86, .62, .22], boo: [1.75, 1.6, -1.6], lamp: .10 },
+      table: { at: [-2.7, 1.0, 1.0], w: 1.6, h: 1.0, from: [.92, .52, -.28], boo: [-2.2, 1.7, -.2], lamp: .35 },
+      lantern: { at: [0, 3.45, 0], w: 1.1, h: 1.3, from: [.15, -.62, 1], boo: [-.8, 2.5, -.5], lamp: .05 },
+      window: { at: [3.4, 1.95, -2.0], w: 1.5, h: 2.0, from: [-.86, .02, .50], boo: [1.9, 1.9, -2.6], lamp: .20 },
+      stairs: { at: [0, 1.2, 4.1], w: 1.8, h: 2.0, from: [.10, .10, -1], boo: [.95, 1.7, 2.6], lamp: .60 },
+      door: { at: [0, 1.3, -3.9], w: 1.4, h: 1.2, from: [0, .05, 1], boo: [-.9, 1.7, -2.7], lamp: .50 },
     },
     hot: [
       ['telescope', [-2.6, 0, -1.75], [-1.5, 1.75, -.55]], ['raven', [.85, 0, -2.7], [1.7, 2.0, -1.95]], ['spellbook', [1.7, 0, -1.2], [2.6, 1.45, -.25]],
@@ -84,7 +100,7 @@ export const ROOMS = [
       ['window', [-4, .9, -2.7], [-2.9, 3, -1.4]], ['window', [2.9, .9, -2.7], [4, 3, -1.4]],
     ],
     flavour: { table: 'The wizard’s desk. The green potion tastes like peas.', lantern: 'I lit that lantern a hundred years ago. Best candle I ever bought.', stairs: 'No going back down. The gate shut behind us!', window: 'What a storm! I used to be scared of thunder. Then I remembered I’m the ghost.' },
-    unlocked: 'The storm is over. Tap the door and step outside!', locked: 'Locked!', last: 'That was the last one. Listen… the storm is stopping!',
+    unlocked: 'The storm is over. Tap the door and step outside!', locked: 'Locked!', last: 'Click! Listen… the storm is stopping!',
     walkOut: [[0, 1.62, -6.4, .02, 5]],
   },
 ];
