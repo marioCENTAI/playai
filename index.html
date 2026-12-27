@@ -394,11 +394,11 @@
 <section id="movies">
   <div class="top">
     <div class="section-label">Movies</div>
-    <div class="section-title">Take a seat. A story is coming.</div>
-    <p id="movies-line">We're making our own animated series. Every episode will be free to watch, right here.</p>
+    <div class="section-title">The Singulars: The Last Choice</div>
+    <p id="movies-line">Seven strangers have seven nights to decide whether AI goes on. The only witness is the machine they are about to say yes to. Free to watch.</p>
   </div>
-  <a class="room" href="/movies.html" aria-label="Open PlayAI Movies"><div class="room-in"><div class="screen" id="movies-screen"><div class="card"><b>First episode coming soon</b></div></div></div></a>
-  <a class="movies-cta" id="movies-cta" href="/movies.html">Go to Movies</a>
+  <a class="room" href="/movies.html" aria-label="Open PlayAI Movies"><div class="room-in"><div class="screen" id="movies-screen"><img class="poster" src="/movies/the-singulars/1-the-witness.jpg" alt="" loading="lazy"></div></div></a>
+  <a class="movies-cta" id="movies-cta" href="/movies.html">Watch the first episode</a>
 </section>
 
 <!-- AI TOOLS -->
@@ -506,8 +506,7 @@
     const out = s.episodes.filter(e => (e.youtube || e.file) && !(e.date && new Date(e.date + 'T00:00') > new Date()));
     const e = out[out.length - 1], $ = id => document.getElementById(id);
     document.querySelector('#movies .section-title').textContent = s.title;
-    $('movies-line').textContent = s.about || '';
-    $('movies-screen').querySelector('b').textContent = s.title;
+    $('movies-line').textContent = (s.about || '') + ' Free to watch.';
     if (e) {
       const n = s.episodes.indexOf(e) + 1, img = new Image();
       img.className = 'poster'; img.alt = ''; img.src = e.picture || `https://i.ytimg.com/vi/${e.youtube}/hqdefault.jpg`;

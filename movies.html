@@ -11,15 +11,27 @@
   gtag('config', 'G-68HHSNGHF1');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Movies — Watch Our Animated Series Free | PlayAI</title>
-<meta name="description" content="Watch PlayAI's own animated series, episode by episode. Free, no sign-up.">
+<title>The Singulars — Animated Sci-Fi Series, Free to Watch | PlayAI</title>
+<meta name="description" content="Seven strangers have seven nights to decide whether AI goes on. The only witness is the machine they are about to say yes to. Watch free, no sign-up.">
 <link rel="canonical" href="https://www.playai.live/movies.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PlayAI Movies">
-<meta property="og:description" content="Our own animated series, episode by episode. Free to watch.">
+<meta property="og:title" content="The Singulars: The Last Choice">
+<meta property="og:description" content="On Christmas Eve 2026, a robot from the year 2100 arrives in the rain to be put on trial. If he wins, he was never built.">
 <meta property="og:url" content="https://www.playai.live/movies.html">
-<meta property="og:image" content="https://www.playai.live/movies/cinema.jpg">
+<meta property="og:image" content="https://www.playai.live/movies/the-singulars/1-the-witness.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "The Singulars: The Last Choice, episode 1: The Witness",
+  "description": "On Christmas Eve 2026, a robot from the year 2100 arrives in the rain to be put on trial. If he wins, he was never built.",
+  "thumbnailUrl": "https://www.playai.live/movies/the-singulars/1-the-witness.jpg",
+  "uploadDate": "2026-12-27T08:00:00+00:00",
+  "duration": "PT4M20S",
+  "contentUrl": "https://www.playai.live/movies/the-singulars/1-the-witness.mp4"
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/movies/room.css">
 <style>
@@ -53,7 +65,8 @@ h2{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin:52px 0 6p
 .btn:hover{border-color:#fff;}
 .btn.main{background:var(--red);border-color:var(--red);}
 .btn.main:hover{background:#b3162d;}
-.eps{list-style:none;}
+.eps{list-style:none;margin-top:10px;}
+.credit{color:var(--muted);font-size:14px;margin-top:18px;}
 .eps li{border-bottom:1px solid var(--line);}
 .ep{display:grid;grid-template-columns:168px minmax(0,1fr) auto;gap:20px;align-items:center;width:100%;padding:16px 0;background:none;border:0;color:#fff;font:inherit;text-align:left;}
 button.ep{cursor:pointer;}
@@ -87,19 +100,20 @@ footer a:hover{color:#fff;}
 <body>
 <nav><a href="/" class="logo">PlayAI</a><div><a href="/#games">Games</a><a href="/#ai-tools">AI Tools</a></div></nav>
 <div class="room"><div class="room-in"><div class="screen" id="screen">
-  <div class="card"><b>First episode coming soon</b></div>
+  <img class="poster" src="/movies/the-singulars/1-the-witness.jpg" alt="">
 </div></div></div>
 <main class="wrap">
   <p class="now" id="now" hidden></p>
-  <h1 id="title">PlayAI Movies</h1>
-  <p class="lead" id="about">We're making our own animated series. Every episode will be free to watch here and on our YouTube channel. Subscribe there and YouTube can tell you when the first one is out.</p>
+  <h1 id="title">The Singulars: The Last Choice</h1>
+  <p class="lead" id="about">Seven strangers have seven nights to decide whether AI goes on. The only witness is the machine they are about to say yes to.</p>
   <div class="btns">
     <button class="btn main" id="nextBtn" hidden>Next episode</button>
     <a class="btn main" id="sub" href="https://www.youtube.com/@Playailive?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
     <button class="btn" id="share" hidden>Share this episode</button>
     <a class="btn" id="games" href="/#games">Play a game while you wait</a>
   </div>
-  <section id="list" hidden><h2>Episodes</h2><ol class="eps" id="eps"></ol></section>
+  <p class="credit" id="credit" hidden></p>
+  <section id="list" hidden><h2>Episodes</h2><p class="lead" id="seriesAbout"></p><ol class="eps" id="eps"></ol></section>
   <section id="moreBox" hidden><h2>More series</h2><div class="more" id="more"></div></section>
 </main>
 <footer><a href="/">Home</a><a href="/#games">Games</a><a href="mailto:mroussis@icloud.com">Contact</a><a href="https://centai.org/privacy.html">Privacy</a></footer>
@@ -145,7 +159,9 @@ function play() {
   const ep = show.episodes[at], mine = playId, over = () => { if (mine === playId) ended(); };
   if (window.gtag) gtag('event', 'episode_play', { episode: key(show, at) });
   if (ep.file) {
-    const v = el('video'); v.src = ep.file; v.controls = v.playsInline = true; v.onended = over;
+    const v = el('video'); v.src = ep.file; v.controls = v.playsInline = true; 
+    v.onended = () => { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); over(); };
+    if (ep.subtitles) { const t = el('track'); t.kind = 'subtitles'; t.srclang = 'en'; t.label = 'English'; t.src = ep.subtitles; t.default = true; v.append(t); }
     $('screen').append(v); v.focus(); v.play().catch(() => {}); return;
   }
   const f = el('iframe'); f.id = 'yt' + mine; f.title = ep.title; f.allowFullscreen = true;
@@ -170,7 +186,7 @@ function ended() {
   again.onclick = play;
   if (n < 0) {
     const soon = show.episodes.find((ep, i) => i > at && !isOut(ep));
-    box.append(el('b', '', soon ? 'To be continued' : 'The end'), el('p', '', soon ? `Next: ${soon.title}. ${arrives(soon)}` : 'Thanks for watching.'), again);
+    box.append(el('b', '', soon || show.continues ? 'To be continued' : 'The end'), el('p', '', soon ? `Next: ${soon.title}. ${arrives(soon)}` : show.continues ? `Episode ${at + 2} is being made.` : 'Thanks for watching.'), again);
   } else {
     let left = 8;
     const go = el('button', 'btn main', 'Play now'), stay = el('button', 'btn', 'Stop here'), p = el('p', '', `Starts in ${left} seconds`), row = el('div', 'btns');
@@ -189,6 +205,7 @@ function pick(i) {
   const ep = show.episodes[i];
   $('now').hidden = false; $('now').textContent = `${show.title}, episode ${i + 1}`;
   $('title').textContent = ep.title; $('about').textContent = ep.about || show.about || '';
+  $('credit').hidden = !ep.credit; $('credit').textContent = ep.credit || '';
   document.title = `${ep.title} — ${show.title} | PlayAI Movies`;
   $('nextBtn').hidden = nextIndex() < 0;
   $('sub').classList.toggle('main', nextIndex() < 0);
@@ -207,7 +224,7 @@ function drawList() {
   }));
 }
 function open(s, i) {
-  show = s;
+  show = s; $('seriesAbout').textContent = s.about || '';
   const out = s.episodes.map((ep, n) => n).filter(n => isOut(s.episodes[n]));
   // Without a link to one episode, start at the first one this visitor hasn't finished
   if (!out.includes(i)) i = out.find(n => !saved[key(s, n)]) ?? out[0];
