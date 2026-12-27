@@ -94,6 +94,16 @@ button:hover{background:rgba(62,44,124,.88)}button:active{transform:translateY(1
 <div id="fade"></div>
 <div id="nogl"><p>This game needs 3D graphics, which are switched off in this browser. You can play <a href="/#games">another game</a> instead.</p></div>
 <script defer src="/_vercel/insights/script.js"></script>
+<script>
+// Older phones: fill in Array.at (iOS before 15.4), and say so when the game file cannot start.
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value: function (i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; }, writable: true, configurable: true });
+addEventListener('error', function (e) {
+  var c = document.body.classList, own = /city3d\/game\.js/, t = e.target, gone = t && t.src && own.test(t.src);
+  if (c.contains('ready') || c.contains('nogl') || !(gone || own.test(e.filename || ''))) return;
+  document.getElementById('loadt').textContent = gone ? 'The game did not finish loading. Check your connection and try again.' : 'Debt City could not start on this device. Updating your phone or browser may help, or tap More games to play another one.';
+  var b = document.getElementById('reload'); b.hidden = false; b.onclick = function () { location.reload(); };
+}, true);
+</script>
 <script type="module" src="city3d/game.js"></script>
 </body>
 </html>
