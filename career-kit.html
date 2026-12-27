@@ -73,6 +73,7 @@ details .in{padding-bottom:18px;}
   </div>
 
   <section id="tab-cv" role="tabpanel" aria-labelledby="t-cv">
+    <p class="sub" id="cv-pro" hidden>Building your CV here is free. Saving it as a PDF comes with Pro, which isn't on sale yet.</p>
     <div class="cv-grid">
       <form class="cv-form" id="cv-form">
         <label>Full name<input name="name" autocomplete="name"></label>
@@ -231,6 +232,7 @@ drawKit(FREE);
 PlayAI.item('career-kit').then(kit => {
   pro = Boolean(kit);
   $('lock').hidden = pro;
+  $('cv-pro').hidden = pro;
   if (kit) drawKit(kit);
 });
 </script>
