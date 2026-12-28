@@ -688,12 +688,12 @@ async function getHint() {
   fb.textContent = '💡 Getting hint from Boo...';
 
   try {
-    const prompt = `You are Boo, a friendly ghost in a kids escape room game called "Haunted Castle" on PlayAI.live.
+    const prompt = `You are Boo, a friendly ghost in a friendly escape room game called "Haunted Castle" on PlayAI.live.
 The puzzle is: "${G.currentPuzzle.name}"
 The riddle/question is: "${G.currentPuzzle.desc}"
 The correct answer is: "${G.currentPuzzle.answer}"
 
-Give a helpful hint (NOT the answer) that guides a child aged 8-14 toward the solution.
+Give a helpful hint (NOT the answer) that guides the player toward the solution, in simple words suitable for all ages.
 Be friendly, fun, use ghost/spooky emojis. Max 2 sentences. Don't reveal the answer directly!`;
 
     const r = await fetch('/api/chat', {
@@ -761,7 +761,7 @@ Final score: ${score}
 Write a fun 2-sentence congratulation as Boo the Ghost:
 1. Celebrate their escape with spooky excitement (emojis!)
 2. Comment on their performance (fast = praise speed, many hints = encourage trying harder next time)
-Keep it fun for kids aged 8-14! Sign off as "— Boo 👻"`;
+Keep it fun and suitable for all ages! Sign off as "— Boo 👻"`;
 
     const r = await fetch('/api/chat', {
       method: 'POST',

@@ -351,13 +351,13 @@ async function gameOver(){
   document.getElementById('modal-ai-text').innerHTML='<span class="ai-typing">Rico is thinking</span>';
   modal.style.display='flex';
   try{
-    const prompt=`You are Rico, a fun friendly snake who teaches kids about money in "Money Snake" on PlayAI.live.
+    const prompt=`You are Rico, a fun friendly snake who teaches players about money in "Money Snake" on PlayAI.live.
 Player stats: Score €${S.score} · Level ${S.level} · Coins: ${S.coins} · Gems: ${S.gems} · Stars: ${S.stars} · Debt bombs hit: ${S.bombs}
 Write 3 fun sentences AS RICO THE SNAKE:
 1. Celebrate what they did well (use emojis!)
 2. One fun money lesson based on their stats (many bombs = talk about debt, few coins = talk about saving)
 3. A real challenge: "This week, try to save €X!" (amount = score/100, min €1)
-Keep it fun, for kids age 7-14, max 3 sentences. Sign off "— Rico 🐍"`;
+Keep it fun and suitable for all ages, max 3 sentences. Sign off "— Rico 🐍"`;
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature:'game',messages:[{role:'user',content:prompt}]})});
     const d=await r.json();
     document.getElementById('modal-ai-text').textContent=d.content?.[0]?.text||fallbackText();
