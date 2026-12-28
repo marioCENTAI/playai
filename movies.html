@@ -29,6 +29,7 @@
   "thumbnailUrl": "https://www.playai.live/movies/the-singulars/1-the-witness.jpg",
   "uploadDate": "2026-12-27T08:00:00+00:00",
   "duration": "PT4M20S",
+  "embedUrl": "https://www.youtube.com/embed/Jjn5zs1aihI",
   "contentUrl": "https://www.playai.live/movies/the-singulars/1-the-witness.mp4"
 }
 </script>
@@ -154,11 +155,11 @@ function showPoster() {
   b.setAttribute('aria-label', `Play episode ${at + 1}: ${ep.title}`);
   b.append(el('i')); b.onclick = play; $('screen').append(b);
 }
-function play() {
+function play(fromSite) {
   clearScreen();
   const ep = show.episodes[at], mine = playId, over = () => { if (mine === playId) ended(); };
   if (window.gtag) gtag('event', 'episode_play', { episode: key(show, at) });
-  if (ep.file) {
+  if (ep.file && (fromSite === true || !ep.youtube)) {
     const v = el('video'); v.src = ep.file; v.controls = v.playsInline = true; 
     v.onended = () => { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); over(); };
     if (ep.subtitles) { const t = el('track'); t.kind = 'subtitles'; t.srclang = 'en'; t.label = 'English'; t.src = ep.subtitles; t.default = true; v.append(t); }
@@ -167,16 +168,17 @@ function play() {
   const f = el('iframe'); f.id = 'yt' + mine; f.title = ep.title; f.allowFullscreen = true;
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share';
   f.referrerPolicy = 'strict-origin-when-cross-origin';   // YouTube refuses to play without it
-  f.src = `https://www.youtube-nocookie.com/embed/${ep.youtube}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  f.src = `https://www.youtube-nocookie.com/embed/${ep.youtube}?autoplay=1&playsinline=1&rel=0&enablejsapi=1${ep.subtitles ? '&cc_load_policy=1&cc_lang_pref=en' : ''}&origin=${encodeURIComponent(location.origin)}`;
   $('screen').append(f);
-  // The video plays without this. It only tells us when the episode ends.
-  youtubeApi().then(YT => { if (mine === playId) ytPlayer = new YT.Player(f.id, { events: { onStateChange: e => { if (e.data === 0) over(); } } }); });
+  // The video plays without this. It tells us when the episode ends, or if YouTube can't play it.
+  const failed = () => { if (mine === playId && ep.file) play(true); };
+  youtubeApi().then(YT => { if (mine === playId) ytPlayer = new YT.Player(f.id, { events: { onStateChange: e => { if (e.data === 0) over(); }, onError: failed } }); }).catch(failed);
 }
 let api;
 function youtubeApi() {
-  return api = api || new Promise(done => {
+  return api = api || new Promise((done, fail) => {
     window.onYouTubeIframeAPIReady = () => done(window.YT);
-    const s = el('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
+    const s = el('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { api = null; fail(); }; document.head.append(s);
   });
 }
 function ended() {
