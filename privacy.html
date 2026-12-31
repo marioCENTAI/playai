@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-no-cookie-question>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy and cookies | PlayAI</title>
+<meta name="description" content="What PlayAI stores, which services it uses, and how to change your cookie choice.">
+<link rel="canonical" href="https://www.playai.live/privacy.html">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--purple-light:#a78bfa;--ink:#0f0a1e;--muted:rgba(255,255,255,0.76);--line:rgba(255,255,255,0.15);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:#fff;font-size:17px;line-height:1.6;}
+nav{height:60px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);}
+nav a{color:var(--muted);text-decoration:none;font-size:15px;margin-left:20px;}
+nav .logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--purple-light);margin:0;}
+nav .logo span{color:#fff;}
+main{max-width:680px;margin:0 auto;padding:36px 20px 64px;}
+h1{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;line-height:1.1;}
+h2{font-size:21px;font-weight:600;margin:36px 0 6px;}
+p,li{color:var(--muted);}
+p{margin-top:10px;}
+ul{margin:10px 0 0 20px;}
+li{margin-top:8px;}
+b{color:#fff;font-weight:600;}
+a{color:var(--purple-light);}
+.choice{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:14px;}
+.choice p{margin:0;color:#fff;}
+.choice div{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+.choice button{flex:1 1 150px;min-height:48px;font:inherit;font-size:16px;font-weight:600;color:#fff;background:#2b2150;border:1.5px solid var(--purple-light);border-radius:10px;cursor:pointer;}
+.choice button:hover{background:#43337a;}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+</style>
+</head>
+<body>
+<nav><a href="/" class="logo">Play<span>AI</span></a><span><a href="/#games">Games</a><a href="/movies.html">Movies</a></span></nav>
+<main>
+<h1>Privacy and cookies</h1>
+<p>Last updated: 31 December 2026. This page covers playai.live. PlayAI is run from Limassol, Cyprus. For anything about your data, write to <a href="mailto:mroussis@icloud.com">mroussis@icloud.com</a>.</p>
+
+<h2>Your cookie choice</h2>
+<div class="choice">
+  <p id="now" role="status">Google Analytics is off unless you accept it.</p>
+  <div><button type="button" id="no">Decline</button><button type="button" id="yes">Accept</button></div>
+</div>
+
+<h2>Counting visits</h2>
+<ul>
+  <li><b>Google Analytics, only if you accept.</b> It sets cookies named _ga that last up to two years. Google receives the pages you open, roughly where you are, and your type of device and browser. We use this to see which games and episodes people like. Records about individual visits are kept for no longer than 14 months.</li>
+  <li><b>Vercel Analytics.</b> Vercel hosts the site and counts page views without cookies.</li>
+</ul>
+<p>People who help us run the site can also see these statistics.</p>
+
+<h2>Saved on your own device</h2>
+<p>Your game progress, best scores, daily streak, the last episode you watched, your cookie choice and your sign-in are kept in your browser. Clearing this site's data in your browser removes them.</p>
+
+<h2>If you make an account</h2>
+<p>You don't need an account to play or watch. If you make one, we store your email address, your password in scrambled form, your plan and how many CareerAI questions you used this month. Accounts are for ages 16 and over. They are kept with Supabase and shared with our sister site, <a href="https://centai.org">CentAI</a>. We keep your account until you ask us to delete it.</p>
+
+<h2>When you use the AI</h2>
+<p>What you type to CareerAI, and details of your game when a game writes you a personal message (such as the name you typed and your choices), are sent to Anthropic, which provides the AI. PlayAI doesn't save these conversations. Please don't include anything you want to keep secret.</p>
+
+<h2>Other services</h2>
+<ul>
+  <li><b>Vercel</b> receives your internet address when it sends you a page, as any web host does. We also use it briefly to limit how often the AI can be used.</li>
+  <li><b>Google Fonts</b> supplies the lettering, so Google receives your internet address.</li>
+  <li><b>YouTube</b> supplies the pictures and videos on the Movies page. Its player loads only when you press play, and YouTube may then store data on your device.</li>
+  <li><b>jsDelivr</b> supplies a piece of the sign-in code.</li>
+  <li><b>Stripe</b> handles payments if you buy a plan. We never see your card number.</li>
+</ul>
+<p>Some of these companies handle data outside the EU, including in the United States. We don't sell your data and we don't show adverts.</p>
+
+<h2>Why we are allowed to use this data</h2>
+<p>Google Analytics relies on your consent, which you can withdraw above at any time. Accounts, payments and AI answers are needed to give you what you asked for. Hosting, cookie-free counting and protection against misuse rely on our legitimate interest in running a safe, working site.</p>
+
+<h2>Your rights</h2>
+<p>You can ask to see, correct, delete or receive a copy of your data, or object to how we use it. Write to the address at the top. You can also complain to the data protection authority where you live. In Cyprus that is the Commissioner for Personal Data Protection.</p>
+</main>
+<script src="/analytics.js"></script>
+<script>
+{
+const show = () => {
+  const a = PlayAICookies.answer();
+  document.getElementById('now').textContent = a === 'accepted' ? 'You accepted Google Analytics cookies.' : a === 'declined' ? 'You declined Google Analytics cookies.' : 'Google Analytics is off unless you accept it.';
+};
+document.getElementById('yes').onclick = () => PlayAICookies.choose(true);
+document.getElementById('no').onclick = () => PlayAICookies.choose(false);
+addEventListener('playai-cookies', show);
+show();
+}
+</script>
+</body>
+</html>
