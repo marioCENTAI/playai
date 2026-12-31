@@ -2,14 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-68HHSNGHF1"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-68HHSNGHF1');
-</script>
+<script defer src="/analytics.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CareerAI: AI Career Coach for CVs, Interviews and Pay | PlayAI</title>
 <meta name="description" content="CareerAI is an AI career coach for CV reviews, interview practice and pay talks. Opening soon on PlayAI. The free Career Kit sample is ready now.">
@@ -438,7 +431,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
     <a href="/">PlayAI</a>
     <a href="https://centai.org">CentAI</a>
     <a href="mailto:mroussis@icloud.com">Contact</a>
-    <a href="https://centai.org/privacy.html">Privacy</a>
+    <a href="/privacy.html">Privacy</a>
     <a href="https://centai.org/terms.html">Terms</a>
   </div>
   <div style="font-size:12px;color:rgba(255,255,255,0.2);">© 2026 PlayAI · Powered by Claude AI</div>
@@ -465,7 +458,7 @@ footer{padding:40px 5vw;background:var(--ink);display:flex;justify-content:space
     <input type="password" class="auth-input" id="auth-password" placeholder="Choose a password"/>
     <button id="auth-submit" class="auth-btn auth-primary" onclick="handleAuth()">Create account →</button>
     <button class="auth-btn auth-close" onclick="document.getElementById('auth-modal').style.display='none'" style="background:transparent;color:var(--ink-muted);border:1.5px solid var(--border-strong);cursor:pointer;">Cancel</button>
-    <p style="font-size:13px;color:var(--ink-muted);text-align:center;margin-top:10px;line-height:1.5;">Accounts are for ages 16 and over. See our <a href="https://centai.org/privacy.html" target="_blank" style="color:var(--teal);">privacy policy</a>.</p>
+    <p style="font-size:13px;color:var(--ink-muted);text-align:center;margin-top:10px;line-height:1.5;">Accounts are for ages 16 and over. See our <a href="/privacy.html" target="_blank" style="color:var(--teal);">privacy policy</a>.</p>
     <p style="font-size:12px;color:var(--ink-faint);text-align:center;margin-top:8px;">Already have an account? <a href="#" onclick="showAuth('login')" style="color:var(--teal);">Sign in</a></p>
   </div>
 </div>
