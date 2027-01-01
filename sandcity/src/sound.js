@@ -1,0 +1,21 @@
+// All sound is made in the browser, so there is nothing to download.
+let c, out, mus, fx, noise, on = true, vac, vg, vf, next = 0, step = 0, timer;
+const hz = n => 440 * 2 ** ((n - 69) / 12);
+const env = (g, t, a, v, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + a + d); };
+function tone(n, d, type, v, w = 0, dest = fx, cut) { if (!c) return; const t = c.currentTime + w, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = hz(n); env(g, t, .005, v, d); let l = g; if (cut) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(cut * 3, t); f.frequency.exponentialRampToValueAtTime(cut, t + d); g.connect(f); l = f; } o.connect(g); l.connect(dest); o.start(t); o.stop(t + d + .1); }
+function hiss(d, f, v, f2, w = 0, dest = fx) { if (!c) return; const t = c.currentTime + w, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; b.type = 'bandpass'; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d); env(g, t, .01, v, d); s.connect(b).connect(g).connect(dest); s.start(t, Math.random()); s.stop(t + d + .1); }
+export const sound = {
+  get on() { return on; }, set on(v) { on = v; if (c) { mus.gain.value = on ? .3 : 0; fx.gain.value = on ? .7 : 0; } },
+  start() {
+    if (c) { if (c.state !== 'running') c.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; c = new A(); out = c.createDynamicsCompressor(); out.connect(c.destination); mus = c.createGain(); fx = c.createGain(); mus.connect(out); fx.connect(out); this.on = on;
+    noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    vac = c.createBufferSource(); vac.buffer = noise; vac.loop = true; vf = c.createBiquadFilter(); vf.type = 'bandpass'; vf.Q.value = 1.4; vg = c.createGain(); vg.gain.value = 0; vac.connect(vf).connect(vg).connect(fx); vac.start(); next = c.currentTime + .2; timer = setInterval(music, 80);
+  },
+  sleep(z) { if (c) z ? c.suspend() : c.resume(); },
+  vacuum(k, load) { if (!c) return; vg.gain.setTargetAtTime(k * .22, c.currentTime, .06); vf.frequency.setTargetAtTime(700 + load * 1300 + k * 250, c.currentTime, .1); },
+  sell(k) { const s = [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.min(8, k)]; tone(76 + s, .25, 'triangle', .14); tone(88 + s, .4, 'sine', .07, .02); }, buy() { [67, 74, 79].forEach((n, i) => tone(n, .22, 'triangle', .2, i * .06)); hiss(.2, 900, .2, 2600); }, full() { tone(69, .12, 'square', .05); tone(65, .2, 'square', .05, .12); },
+  find() { [74, 78, 81, 86, 90].forEach((n, i) => tone(n, .5, 'triangle', .18, i * .08)); hiss(.8, 2500, .12, 7000); }, build() { [50, 57, 62, 66, 69, 74].forEach((n, i) => tone(n, .9, 'triangle', .17, i * .07)); hiss(.9, 300, .5, 90); }, area() { [62, 66, 69, 74, 78, 81, 86].forEach((n, i) => { tone(n, 1.4, 'triangle', .2, i * .11); tone(n - 12, 1.2, 'sine', .15, i * .11); }); hiss(2.5, 400, .4, 3000); }, gate() { hiss(1.5, 140, .9, 70); tone(38, 1.4, 'sawtooth', .09, 0, fx, 200); }, click() { tone(84, .05, 'triangle', .14); }, no() { tone(50, .12, 'square', .05); },
+};
+// a calm plucked tune in an old eastern scale
+const SC = [0, 1, 4, 5, 7, 8, 10, 12, 13, 16], TUNE = [0, , 2, 3, 4, , 3, 2, 1, , 2, , 0, , , , 4, , 5, 4, 3, , 2, 3, 4, , , 3, 2, , 1, , 7, , 6, 5, 4, , 5, , 3, 4, 3, 2, 1, , , , 0, , 2, , 3, 2, 1, 0, 1, , , , 0, , , ,];
+function music() { if (c.state !== 'running') { next = c.currentTime + .1; return; } if (next < c.currentTime) next = c.currentTime + .05; while (next < c.currentTime + .25) { const s = .27, w = next - c.currentTime, n = TUNE[step % 64], bar = step >> 4, root = bar % 8 > 5 ? 55 : 50; if (n !== undefined && bar % 12 < 8) { tone(62 + SC[n], .7, 'triangle', .2, w, mus, 1100); tone(62 + SC[n], .25, 'sawtooth', .05, w, mus, 1500); } if (step % 8 === 0) { tone(root - 12, 1.6, 'triangle', .3, w, mus, 400); tone(root, 1.8, 'sine', .1, w, mus); } if (step % 8 === 4 || step % 16 === 14) tone(root - 5, .6, 'triangle', .13, w, mus, 500); if ([0, 6, 10].includes(step % 16)) hiss(.12, 180, .5, 90, w, mus); if (step % 4 === 2) hiss(.05, 5200, .07, 0, w, mus); next += s; step++; } }
