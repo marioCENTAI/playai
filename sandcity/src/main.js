@@ -95,7 +95,7 @@ function check(a) {
 function guide() {
   const cap = val('tank'), a = areaOf(me.z), near = (x, z) => Math.hypot(me.x - x, me.z - z); let to = null, s = '';
   if (moved < 2) s = phone ? 'Drag anywhere to walk' : 'Walk with the arrow keys or WASD, or drag the mouse';
-  else if (G.load >= cap) { const fa = Math.min(a, G.open - 1); to = [FURN[0] + .8, areaZ(fa) + FURN[1] + 2.4]; s = 'Tank full. Bring the sand to the glassworks.'; }
+  else if (G.load >= cap || (!G.stat.sold && G.load > cap * .3)) { const fa = Math.min(a, G.open - 1); to = [FURN[0] + .8, areaZ(fa) + FURN[1] + 2.4]; s = (G.load >= cap ? 'Tank full. ' : '') + 'Sell your sand at the clay oven. Follow the arrow.'; }
   else if (!G.lv.suck && !G.lv.tank && G.stat.sold && Object.keys(UP).some(k => G.coins >= price(k))) s = 'Tap Upgrades to make your vacuum better';
   else if (!G.stat.sold) s = 'Walk into the sand to vacuum it up';
   else if (G.storm && quiet > 1.5) { to = [G.storm.x, G.storm.z]; s = 'The storm uncovered something. Follow the blue light.'; }
@@ -144,6 +144,14 @@ document.addEventListener('visibilitychange', () => { sound.sleep(document.hidde
 
 // ---------------------------------------------------------------- picture, every frame
 let w = 0, h = 0; function size() { w = innerWidth; h = innerHeight; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 54 : 44; cam.updateProjectionMatrix(); pmat.uniforms.px.value = h * ratio / (2 * Math.tan(cam.fov * Math.PI / 360)); } addEventListener('resize', size);
+// the "Sell sand here" sign over the nearest oven, and a gold circle to stand in; the sign waits at the screen's edge when the oven is out of sight
+const pad = new T.Mesh(new T.RingGeometry(3.55, 3.9, 56).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffc21f', transparent: true, depthWrite: false })); scene.add(pad);
+function sign(t) {
+  const a = clamp(areaOf(me.z), 0, G.open - 1), x = FURN[0], z = areaZ(a) + FURN[1], need = G.load >= val('tank') || (!G.stat.sold && G.load > 0), e = $('sign'), here = Math.hypot(me.x - x, me.z - z) < 3.9;
+  pad.position.set(x, .07, z); pad.material.opacity = need ? .65 + .3 * Math.sin(t * 5) : .45;
+  V3.set(x, 4.9, z).applyMatrix4(cam.matrixWorldInverse); const behind = V3.z > -.5; V3.applyMatrix4(cam.projectionMatrix); let sx = (V3.x + 1) / 2 * w, sy = (1 - V3.y) / 2 * h; if (behind) { sx = w / 2 + (x - me.x) * 20; sy = h; }
+  const cx = clamp(sx, 84, w - 84), cy = clamp(sy, 104, h - 205), off = Math.hypot(sx - cx, sy - cy) > 60; e.classList.toggle('on', !open && !here && (need || !off)); e.classList.toggle('need', need); put('signt', off ? 'Sell sand this way' : 'Sell sand here'); e.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`;
+}
 const look = new T.Vector3(), camP = new T.Vector3(); let first = true;
 function frame(d) {
   const t = U.time.value += d, port = w < h; bot.R.position.set(me.x, me.y, me.z); bot.R.rotation.y = me.a; bot.update(me.sp, G.load / val('tank'), d, t);
@@ -157,7 +165,7 @@ function frame(d) {
   if (G.done[3] && seaT < 1) seaT = Math.min(1, seaT + d * .16); W.sea.visible = seaT > 0; W.northDune.position.y = -12 * seaT * seaT; W.northDune.visible = seaT < 1; W.sea.position.y = -.9 + .55 * seaT + Math.sin(t) * .04;
   tile.visible = !!G.storm; if (G.storm) { tile.position.set(G.storm.x, .1, G.storm.z); tile.children[0].rotation.y = t * .5; } for (const f of W.finds) if (!f.found) f.o.position.y = 0;
   bits(d); shake = Math.max(0, shake - d); const sh = shake * .25, L = port ? 1.42 : 1.08; camP.set(me.x * .93 + Math.sin(t * 50) * sh, me.y * .8 + 10.8 * L + Math.cos(t * 43) * sh, me.z + 11.2 * L); look.set(me.x * .95, me.y * .8 + .6, me.z - (port ? 2.4 : 2.1)); if (first) { cam.position.copy(camP); first = false; } cam.position.lerp(camP, 1 - Math.exp(-7 * d)); cam.lookAt(look.x + (cam.position.x - camP.x), look.y, look.z + (cam.position.z - camP.z));
-  cam.updateMatrixWorld(); V3.set(me.x, me.y + 1, me.z); const dep = V3.distanceTo(cam.position); V3.applyMatrix4(cam.matrixWorldInverse); const vz = -V3.z; V3.applyMatrix4(cam.projectionMatrix); U.spot.value.set((V3.x + 1) / 2 * w * ratio, (V3.y + 1) / 2 * h * ratio, 3.3 / dep * pmat.uniforms.px.value, vz); sky.position.copy(cam.position);
+  cam.updateMatrixWorld(); V3.set(me.x, me.y + 1, me.z); const dep = V3.distanceTo(cam.position); V3.applyMatrix4(cam.matrixWorldInverse); const vz = -V3.z; V3.applyMatrix4(cam.projectionMatrix); U.spot.value.set((V3.x + 1) / 2 * w * ratio, (V3.y + 1) / 2 * h * ratio, 3.3 / dep * pmat.uniforms.px.value, vz); sky.position.copy(cam.position); sign(t);
   sun.target.position.set(Math.round(me.x), 0, Math.round(me.z - 4)); sun.position.copy(sun.target.position).add(V3.set(-17, 27, 13)); R.render(scene, cam);
 }
 let last = 0, slow = 0, nfr = 0, saveT = 8; function loop(now) { requestAnimationFrame(loop); if (!last) { last = now; return; } const raw = (now - last) / 1000; last = now; const d = Math.min(.05, raw); if (raw < .5) { nfr++; slow += raw; if (nfr === 90) { if (slow / nfr > .024 && ratio > .9) { ratio *= .82; size(); if (ratio < 1.1) R.shadowMap.type = T.PCFShadowMap; } nfr = slow = 0; } }
